@@ -1,0 +1,211 @@
+.uq-player {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  min-width: 0;
+}
+.uq-player:fullscreen {
+  clip-path: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--color-mask-opaque);
+}
+.uq-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  cursor: pointer;
+}
+.uq-video-stage {
+  position: relative;
+  min-height: 0;
+}
+.uq-end-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.uq-player:fullscreen .uq-video-stage {
+  flex: 1;
+}
+.uq-trailer {
+  position: relative;
+}
+.uq-trailer-cta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: fit-content;
+  min-height: var(--spacing-11);
+  margin: 0 0 var(--spacing-2) auto;
+  font: var(--font-heading-index);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.uq-trailer-cta span {
+  transform: rotate(-4deg);
+}
+.uq-trailer-arrow {
+  position: relative;
+  z-index: 1;
+  transform: translateY(var(--spacing-5));
+  width: var(--spacing-module);
+}
+
+@media (min-width: 1101px) {
+  .uq-trailer-cta {
+    position: absolute;
+    inset-inline-end: var(--spacing-2);
+    bottom: calc(100% + var(--spacing-2));
+    margin: 0;
+  }
+  .uq-trailer-arrow {
+    width: var(--spacing-12);
+  }
+}
+.uq-player:fullscreen video {
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.uq-player [role='alert'] {
+  padding: var(--spacing-3);
+}
+.uq-player a {
+  text-decoration: underline;
+}
+.uq-controls {
+  display: flex;
+  align-items: center;
+  padding-right: var(--spacing-unit);
+  gap: var(--spacing-unit);
+}
+.uq-controls button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--spacing-11);
+  height: var(--spacing-12);
+  background: transparent;
+  cursor: pointer;
+  border: none;
+  color: inherit;
+}
+.uq-controls button::before {
+  content: '';
+  background: currentcolor;
+  width: var(--text-timeline-size);
+  height: var(--text-timeline-size);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+.uq-controls .uq-play {
+  margin-right: var(--spacing-2);
+  width: var(--spacing-12);
+  background: var(--color-accent);
+  color: var(--color-background);
+}
+.uq-play::before {
+  mask-image: url('../../Assets/Icons/Play.svg');
+}
+.uq-play[data-playing='true']::before {
+  mask-image: url('../../Assets/Icons/Pause.svg');
+}
+.uq-sound::before {
+  mask-image: url('../../Assets/Icons/Sound.svg');
+}
+.uq-sound[data-muted='true']::before {
+  mask-image: url('../../Assets/Icons/Mute.svg');
+}
+.uq-screen::before {
+  mask-image: url('../../Assets/Icons/Fullscreen.svg');
+}
+.uq-screen[data-full='true']::before {
+  mask-image: url('../../Assets/Icons/ExitFullscreen.svg');
+}
+.uq-controls button:hover {
+  color: var(--color-accent);
+}
+.uq-controls .uq-play:hover {
+  color: var(--color-background);
+  background: var(--color-foreground);
+}
+.uq-controls :focus-visible {
+  outline: var(--layout-border-emphasis) solid currentcolor;
+  outline-offset: calc(-1 * var(--spacing-unit));
+}
+.uq-seek {
+  display: grid;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  margin: 0 var(--spacing-2);
+}
+.uq-volume {
+  flex: 0 1 var(--spacing-20);
+  min-width: var(--spacing-module);
+  margin: 0 var(--spacing-2) 0 0;
+}
+.uq-seek > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+  appearance: none;
+}
+.uq-seek progress {
+  height: var(--spacing-unit);
+  border: none;
+  background: var(--color-muted);
+}
+.uq-seek progress::-webkit-progress-bar {
+  background: var(--color-muted);
+}
+.uq-seek progress::-webkit-progress-value {
+  background: var(--color-accent);
+}
+.uq-seek progress::-moz-progress-bar {
+  background: var(--color-accent);
+}
+.uq-controls input {
+  height: var(--spacing-11);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.uq-controls input::-webkit-slider-thumb {
+  appearance: none;
+  height: var(--spacing-3);
+  width: var(--spacing-3);
+  background: var(--color-accent);
+}
+.uq-controls input::-moz-range-thumb {
+  border: none;
+  border-radius: 0;
+  height: var(--spacing-3);
+  width: var(--spacing-3);
+  background: var(--color-accent);
+}
+
+@media (max-width: 480px) {
+  .uq-controls .uq-play {
+    margin-right: var(--spacing-unit);
+  }
+  .uq-seek {
+    margin-inline: var(--spacing-unit);
+  }
+  .uq-volume {
+    flex-basis: var(--spacing-module);
+  }
+}
+
+@media (max-width: 380px) {
+  .uq-duration {
+    display: none;
+  }
+}

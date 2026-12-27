@@ -1,0 +1,52 @@
+export const unorthodox = {
+  description: [
+    { text: 'Многопользовательская браузерная игра', muted: false },
+    { text: ' для компании, в которой побеждает ', muted: true },
+    { text: 'оригинальность ответов', muted: false },
+    { text: '.', muted: true },
+  ],
+  round: {
+    question: 'Назовите то, что делает комнату уютной',
+    repeated: { word: 'Камин', note: 'Ответ повторился' },
+    unique: { word: 'Гирлянда', note: 'Уникальный ответ' },
+  },
+  creation: {
+    idea: {
+      title: 'Концепция',
+      tag: { label: 'СВОИ ТЕМЫ', icon: 'Book' },
+      tone: 'orange',
+      text: [
+        'Вместо поиска правильного ответа игрокам нужно избегать совпадений.',
+        { break: true },
+        'Игроки могут создавать ',
+        { strong: 'собственные темы и вопросы' },
+        '.',
+      ],
+    },
+    design: {
+      title: 'Дизайн',
+      tag: { label: '12 ИГРОКОВ', icon: 'Gamepad' },
+      tone: 'violet',
+      text: [
+        'Собрал игровой цикл: выбор темы, ответы, голосование и очки.',
+        { break: true },
+        'После тестов ',
+        { strong: 'доработал баланс и добавил режим зрителя' },
+        '.',
+      ],
+    },
+    implementation: {
+      title: 'Реализация',
+      tag: { label: '352 КОММИТА', icon: 'Code' },
+      tone: 'teal',
+      text: [
+        'После проблем с WebRTC перешёл на ',
+        { strong: 'собственный WebSocket-релей' },
+        '.',
+        { break: true },
+        { strong: 'Двухчасовая игра с друзьями прошла без сбоев' },
+        '.',
+      ],
+    },
+  },
+} as const;

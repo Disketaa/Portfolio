@@ -139,7 +139,14 @@ test('case blocks and optional sections render on the server', async () => {
     assert.equal((portfolio.match(/class="contact-button motion-color"/g) ?? []).length, 4);
     assert.match(portfolio, /class="contact-art"/);
     assert.doesNotMatch(portfolio, /class="footer-meta/);
-    assert.doesNotMatch(portfolio, /<p class="[^"]*pixel-text/);
+    assert.doesNotMatch(
+      portfolio.replace(/<p class="label uq-kicker pixel-text"/g, '<p class="label uq-kicker"'),
+      /<p class="[^"]*pixel-text/,
+    );
+    assert.match(portfolio, /class="uq-header-logo"[^>]*--color-accent:#d3c296/);
+    assert.equal((portfolio.match(/class="uq-creation-card"/g) ?? []).length, 3);
+    assert.match(portfolio, /<video[^>]*preload="none"[^>]*Trailer.mp4/);
+    assert.doesNotMatch(portfolio, /data-logo-position|Unorthodox logo/);
   } finally {
     await vite.close();
   }

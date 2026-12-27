@@ -6,7 +6,8 @@ import {
   normalizeColor,
   resolveColor,
 } from '../Source/Debug/ColorTokens.ts';
-import { caseColorNames, previewColors } from '../Source/Debug/UseUnorthodoxPalette.ts';
+import { casePalette } from '../Source/Components/Unorthodox/Palette.ts';
+const caseColorNames = Object.keys(casePalette);
 import { validColorSelection } from '../Source/Debug/UseColors.ts';
 import { defaultRole } from '../Source/Debug/TypographyTokens.ts';
 import { parseTypographySelection } from '../Source/Debug/UseTypography.ts';
@@ -147,11 +148,9 @@ test('case preview palette is local and restores prior scoped inline colors', (t
     },
   });
   const controller = createColorTokenScope(scope, caseColorNames);
-  const preview = previewColors('#f9f1dc', controller.values());
-  assert.equal(preview.light, true);
-  assert.equal(preview.roles['--color-background'], '#f9f1dc');
-  assert.equal(preview.roles['--color-foreground'], '#212121');
-  controller.apply(preview.roles);
+  assert.equal(casePalette['--color-background'], '#f9f1dc');
+  assert.equal(casePalette['--color-foreground'], '#212121');
+  controller.apply(casePalette);
   assert.equal(style.getPropertyValue('--color-background'), '#f9f1dc');
   assert.equal(inherited.get('--color-background'), '#111110');
   assert.equal(style.getPropertyValue('--color-mask-opaque'), '');

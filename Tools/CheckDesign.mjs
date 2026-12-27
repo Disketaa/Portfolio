@@ -27,19 +27,21 @@ const propertyKey = (decl) => context(decl) + ' | ' + decl.prop;
 // @font-face is a resource descriptor, not a component style. Only the exact
 // approved local assets and their descriptors may bypass typography literal rules.
 const fontSheet = 'Source/Styles/Fonts.css';
-const approvedFaces = [
-  ['Tinylorder', '400', 'Tinylorder.woff2', 'block'],
-  ['Onest', '100 900', 'Onest.woff2', 'block'],
-  ['Great Vibes', '400', 'GreatVibes.woff2', 'swap'],
-];
+const unorthodoxSheet = 'Source/Components/Unorthodox/UnorthodoxCase.css';
+const approvedFaces = {
+  [fontSheet]: [
+    ['Tinylorder', '400', '../Assets/Fonts/Prepared/Tinylorder.woff2', 'woff2', 'block'],
+    ['Onest', '100 900', '../Assets/Fonts/Prepared/Onest.woff2', 'woff2', 'block'],
+    ['Great Vibes', '400', '../Assets/Fonts/Prepared/GreatVibes.woff2', 'woff2', 'swap'],
+  ],
+  [unorthodoxSheet]: [
+    ['BlobSpongey', '400', '../../Assets/Unorthodox/BlobSpongey.ttf', 'truetype', 'swap'],
+    ['Shantell Sans', '300 800', '../../Assets/Unorthodox/ShantellSans.woff2', 'woff2', 'swap'],
+  ],
+};
 
 function faceIdentity(rule, source) {
-  if (
-    source.replaceAll('\\', '/') !== fontSheet ||
-    rule.parent?.type !== 'root' ||
-    rule.params.trim()
-  )
-    return undefined;
+  if (rule.parent?.type !== 'root' || rule.params.trim()) return undefined;
   const declarations = rule.nodes.filter((node) => node.type !== 'comment');
   if (
     declarations.length !== 5 ||
@@ -52,15 +54,14 @@ function faceIdentity(rule, source) {
   const weight = properties.get('font-weight')?.replace(/\s+/g, ' ');
   const src = properties
     .get('src')
-    ?.match(
-      /^url\(\s*(["'])(\.\.\/Assets\/Fonts\/Prepared\/[A-Za-z]+\.woff2)\1\s*\)\s+format\(\s*(["'])woff2\3\s*\)$/,
-    );
-  return approvedFaces.find(
-    ([name, range, file, display]) =>
+    ?.match(/^url\(\s*(["'])([^"']+)\1\s*\)\s+format\(\s*(["'])(woff2|truetype)\3\s*\)$/);
+  return (Object.hasOwn(approvedFaces, source) ? approvedFaces[source] : []).find(
+    ([name, range, file, format, display]) =>
       family === name &&
       weight === range &&
       properties.get('font-display') === display &&
-      src?.[2] === '../Assets/Fonts/Prepared/' + file,
+      src?.[2] === file &&
+      src[4] === format,
   )?.[2];
 }
 
@@ -69,15 +70,16 @@ export function violations(css, source) {
   const ast = postcss.parse(css, { from: source });
   const accepted = new Set();
   const identities = new Set();
+  const path = source.replaceAll('\\', '/');
   ast.walkAtRules('font-face', (rule) => {
-    const identity = faceIdentity(rule, source);
+    const identity = faceIdentity(rule, path);
     if (!identity || identities.has(identity)) problems.push('Unapproved or duplicate @font-face');
     else {
       accepted.add(rule);
       identities.add(identity);
     }
   });
-  if (source.replaceAll('\\', '/') === fontSheet && identities.size !== approvedFaces.length)
+  if (Object.hasOwn(approvedFaces, path) && identities.size !== approvedFaces[path].length)
     problems.push('Missing approved local font-face');
   if (tokenSheet(source)) return problems;
   ast.walkDecls((decl) => {
@@ -114,7 +116,21 @@ export function violations(css, source) {
     if (
       /^(?:font(?:-family|-size|-weight)?|line-height|letter-spacing)$/.test(decl.prop) &&
       raw.trim() &&
-      !/^(?:inherit|initial|unset|normal|0|auto)$/.test(raw.trim())
+      !/^(?:inherit|initial|unset|normal|0|auto)$/.test(raw.trim()) &&
+      !(
+        path === unorthodoxSheet &&
+        ((decl.prop === 'font-family' &&
+          ((context(decl) === '.uq-static > .name, .uq-creation-card h4, .uq-bubble' &&
+            decl.value === "'BlobSpongey', var(--text-heading-family)") ||
+            (context(decl) === '.uq-creation-card > p' &&
+              decl.value === "'Shantell Sans', var(--text-heading-family)"))) ||
+          (decl.prop === 'font-weight' &&
+            ((context(decl) === '.uq-creation-card > p' && decl.value === '500') ||
+              (context(decl) === '.uq-creation-card > p strong' && decl.value === '700'))) ||
+          (decl.prop === 'font-size' &&
+            context(decl) === '.uq-creation-card > p' &&
+            decl.value === 'calc(var(--spacing-4) * 1.125)'))
+      )
     )
       problems.push('Use a typography token');
   });

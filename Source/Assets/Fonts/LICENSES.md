@@ -7,3 +7,7 @@ The full upstream OFL texts explicitly permit use, copying, merging, embedding, 
 - **Tinylorder Regular:** original typeface provided by Disketaa, its author, for this portfolio. The author authorized copying the original TTF from Pixel-Portfolio, preparing a local WOFF2 and embedding it in the site. No additional standalone font license is asserted. Original grid 128/896, Russian letters 66/66, weight 400.
 
 - **Great Vibes:** Copyright 2010 The Great Vibes Pro Project Authors. Upstream [TTF](https://github.com/google/fonts/blob/main/ofl/greatvibes/GreatVibes-Regular.ttf), [SIL Open Font License 1.1](GreatVibesOFL.txt). Latin and Cyrillic; used only when the visitor chooses the optional font Easter egg.
+
+- **Shantell Sans:** locally subset variable font from the Shantell Sans Project Authors; distributed under the full SIL Open Font License 1.1 at `ShantellSansLicense.txt` in the published licenses directory.
+
+- **Blob Spongey Lowercase:** Heaven Castro Studios, version 2.1, original TTF supplied with the Unorthodox game. The [author's FontSpace listing](https://www.fontspace.com/blob-spongey-lowercase-font-f29381) identifies it as Freeware; the TTF copyright notice is retained. The listing does not separately spell out web embedding terms.

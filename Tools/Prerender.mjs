@@ -51,6 +51,10 @@ try {
     );
   }
   await copyFile(
+    new URL('../Source/Assets/Unorthodox/ShantellSansLicense.txt', import.meta.url),
+    new URL('ShantellSansLicense.txt', licenses),
+  );
+  await copyFile(
     new URL('../Source/Components/ReactBits.LICENSE.md', import.meta.url),
     new URL('ReactBits.LICENSE.md', licenses),
   );

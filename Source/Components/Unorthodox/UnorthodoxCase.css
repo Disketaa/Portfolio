@@ -1,0 +1,346 @@
+@font-face {
+  font-family: 'BlobSpongey';
+  src: url('../../Assets/Unorthodox/BlobSpongey.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Shantell Sans';
+  src: url('../../Assets/Unorthodox/ShantellSans.woff2') format('woff2');
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Static, isolated paper backing. It extends into the existing inter-section whitespace. */
+.uq-static {
+  isolation: isolate;
+  color: var(--color-foreground);
+}
+
+/* The paper layer paints over the chapter border; repeat its rail above the paper. */
+.uq-static::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--spacing-2) 0;
+  inset-inline-start: calc(-1 * var(--layout-border-hairline));
+  border-inline-start: var(--layout-section-divider);
+  pointer-events: none;
+}
+
+.uq-paper {
+  position: absolute;
+  inset-block: calc(-1 * var(--spacing-module));
+  left: calc(-1 * var(--layout-edge));
+  width: calc(100% + var(--layout-edge) * 2);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.uq-paper-surface {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-background);
+  background-image: url('../../Assets/Unorthodox/Paper.webp');
+  background-repeat: repeat;
+}
+
+/* Match the full-bleed mobile viewport even when a desktop browser reserves a scrollbar. */
+@media (width < 1000px) {
+  html:has(.uq-static) {
+    scrollbar-width: none;
+  }
+}
+
+/* Leave symmetric rails around the paper and the existing desktop timeline. */
+@media (min-width: 1000px) {
+  .uq-paper {
+    inset-block: calc(-1 * var(--spacing-16));
+  }
+
+  .uq-paper-surface {
+    inset-inline: var(--spacing-module);
+  }
+}
+
+.uq-static.uq-light .pixel-tag-icon {
+  opacity: 1;
+}
+
+.uq-case {
+  display: grid;
+  gap: var(--spacing-20);
+  min-width: 0;
+}
+.uq-case :is(h3, h4, p) {
+  margin: 0;
+}
+.uq-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: start;
+  gap: var(--spacing-16);
+}
+.uq-column {
+  display: grid;
+  gap: var(--spacing-12);
+}
+
+@media (min-width: 881px) {
+  .uq-static > .name {
+    margin-block-end: calc(var(--layout-chapter-title-after) - var(--spacing-5));
+  }
+  .uq-column {
+    align-self: stretch;
+    grid-template-rows: auto 1fr;
+  }
+  .uq-column > .uq-example {
+    align-self: end;
+  }
+}
+
+.uq-column > .hero-study-copy {
+  grid-area: auto;
+}
+.uq-intro-emphasis {
+  color: var(--color-accent);
+}
+.uq-case h4 {
+  font: var(--font-heading-index);
+  text-wrap: balance;
+}
+.uq-case .uq-kicker {
+  color: var(--color-muted);
+}
+.uq-example {
+  display: grid;
+  gap: var(--spacing-2);
+  border-top: var(--layout-section-divider);
+  padding-top: var(--spacing-5);
+}
+.uq-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-5);
+  margin-top: var(--spacing-3);
+}
+.uq-bubble {
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-5) var(--spacing-2);
+  position: relative;
+  color: var(--color-foreground);
+  background: var(--color-background);
+  border-radius: var(--spacing-5);
+  transform: rotate(-2deg);
+  font: var(--font-heading);
+  font-size: var(--text-body-detail-size);
+}
+.uq-static > .name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-module);
+}
+.uq-header-logo {
+  position: relative;
+  flex: none;
+  width: var(--spacing-28);
+  aspect-ratio: 1;
+}
+.uq-header-logo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  mask: url('../../Assets/Unorthodox/Logo.svg') center / contain no-repeat;
+}
+
+@media (max-width: 1100px) {
+  .uq-static > .name {
+    gap: var(--spacing-5);
+  }
+  .uq-header-logo {
+    width: var(--spacing-20);
+  }
+}
+
+@media (max-width: 680px) {
+  .uq-static {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .uq-static::before,
+  .uq-static::after {
+    display: none;
+  }
+  .uq-static > .serial {
+    inset-inline-start: 0;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .uq-card-header h4 {
+    font-size: var(--text-heading-compact-size);
+  }
+  .uq-static > .name {
+    gap: var(--spacing-3);
+  }
+  .uq-header-logo {
+    width: var(--spacing-12);
+  }
+}
+
+.uq-static > .name,
+.uq-creation-card h4,
+.uq-bubble {
+  font-family: 'BlobSpongey', var(--text-heading-family);
+  font-synthesis: none;
+}
+.uq-bubble::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - var(--spacing-unit));
+  left: var(--spacing-6);
+  width: var(--spacing-5);
+  height: var(--spacing-4);
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.uq-answer:last-child .uq-bubble {
+  background: var(--color-tone-yellow);
+  transform: rotate(2deg);
+}
+.uq-author {
+  margin-top: var(--spacing-4);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding-left: var(--spacing-2);
+}
+.uq-author img,
+.uq-answer-stack {
+  height: var(--spacing-12);
+  width: auto;
+  flex: none;
+}
+.uq-bubble s {
+  color: var(--color-tone-red);
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--spacing-unit);
+}
+.uq-author small {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.uq-light .uq-answer[data-repeated] small {
+  color: var(--color-tone-red);
+}
+.uq-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  border-top: var(--layout-section-divider);
+  padding-top: var(--spacing-12);
+  gap: var(--spacing-5);
+}
+.uq-creation-card {
+  display: grid;
+  gap: var(--spacing-3);
+  align-content: start;
+  padding: var(--spacing-6);
+  background: var(--color-surface-subtle);
+  border-radius: var(--spacing-3);
+}
+.uq-creation-card > p {
+  font-family: 'Shantell Sans', var(--text-heading-family);
+  font-size: calc(var(--spacing-4) * 1.125);
+  font-weight: 500;
+}
+.uq-creation-card > p strong {
+  color: var(--color-tag-tone);
+  font-weight: 700;
+}
+
+#unorthodox .uq-creation-card > p {
+  filter: none;
+}
+.uq-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--spacing-2);
+}
+.uq-card-header h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.uq-card-icon {
+  color: var(--color-tag-tone);
+  flex: none;
+  width: var(--spacing-6);
+  height: var(--spacing-6);
+}
+.uq-card-header .pixel-tags {
+  flex: none;
+}
+.uq-card-header .pixel-tags[data-tone] .pixel-tag {
+  background: var(--color-tag-tone);
+  color: var(--color-background);
+}
+.uq-creation-card p {
+  max-width: calc(var(--layout-intro-measure) + var(--layout-detail-measure));
+}
+
+@media (max-width: 1100px) {
+  .uq-spread {
+    gap: var(--spacing-module);
+  }
+  .uq-author img,
+  .uq-answer-stack {
+    height: var(--spacing-module);
+  }
+  .uq-answers {
+    gap: var(--spacing-3);
+  }
+  .uq-example h4,
+  .uq-bubble {
+    font-size: var(--text-body-detail-size);
+  }
+}
+
+@media (max-width: 880px) {
+  .uq-case {
+    gap: var(--spacing-14);
+  }
+  .uq-spread,
+  .uq-notes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-module);
+  }
+  .uq-notes {
+    padding-top: var(--spacing-module);
+  }
+  .uq-example h4,
+  .uq-bubble {
+    font-size: var(--text-heading-compact-size);
+  }
+  .uq-column {
+    gap: var(--spacing-module);
+  }
+  .uq-author {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .uq-author {
+    flex-direction: column;
+    text-align: center;
+  }
+  .uq-bubble::after {
+    left: 44%;
+  }
+}

@@ -207,6 +207,28 @@ test('approved @font-face descriptors remain exact and local', () => {
     assert.ok(violations(invalid, fontSheet).length);
   assert.ok(violations(css, 'SomeOther.css').length);
   assert.ok(violations(css, 'Source/Styles/Tokens.css').length);
+
+  const debugSheet = 'Source/Components/Unorthodox/UnorthodoxCase.css';
+  const debugCss = `
+    @font-face {font-family: 'BlobSpongey'; font-weight: 400; font-style: normal;
+      src: url('../../Assets/Unorthodox/BlobSpongey.ttf') format('truetype'); font-display: swap;}
+    @font-face {font-family: 'Shantell Sans'; font-weight: 300 800; font-style: normal;
+      src: url('../../Assets/Unorthodox/ShantellSans.woff2') format('woff2'); font-display: swap;}
+    .uq-static > .name, .uq-creation-card h4, .uq-bubble {
+      font-family: 'BlobSpongey', var(--text-heading-family);}
+    .uq-creation-card > p {font-family: 'Shantell Sans', var(--text-heading-family); font-weight: 500; font-size: calc(var(--spacing-4) * 1.125);}
+    .uq-creation-card > p strong {font-weight: 700;}
+  `;
+  assert.deepEqual(violations(debugCss, debugSheet), []);
+  assert.ok(violations(debugCss.replace('1.125', '1.25'), debugSheet).length);
+  assert.ok(
+    violations(debugCss.replace('font-weight: 500', 'font-weight: 600'), debugSheet).length,
+  );
+  assert.ok(violations(debugCss.replace('300 800', '400'), debugSheet).length);
+  assert.ok(violations(debugCss.replace('> p strong', '> p em'), debugSheet).length);
+  assert.ok(violations(debugCss.replace('.uq-bubble', '.uq-step'), debugSheet).length);
+  assert.ok(violations(debugCss.replace('.uq-creation-card > p', '.uq-case p'), debugSheet).length);
+  assert.ok(violations(debugCss, 'Source/Debug/Other.css').length);
 });
 
 test('color-state motion reuses the shared utility', () => {

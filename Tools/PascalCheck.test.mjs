@@ -9,6 +9,8 @@ test('PascalCheck accepts exact tool exceptions and rejects actual non-Pascal fi
   const root = mkdtempSync(join(tmpdir(), 'Disketaa-PascalCheck-'));
   const directory = join(root, 'Source');
   mkdirSync(directory);
+  const index = join(root, '.codegraph');
+  mkdirSync(index);
   const files = [
     join(root, 'Index.html'),
     join(root, 'package.json'),
@@ -16,6 +18,7 @@ test('PascalCheck accepts exact tool exceptions and rejects actual non-Pascal fi
     join(root, '.jscpd.json'),
     join(root, 'knip.json'),
     join(directory, 'Example.test.ts'),
+    join(index, 'codegraph.db'),
   ];
   const invalid = join(directory, 'wrongName.ts');
   const lowercase = join(root, 'index.html');
@@ -28,6 +31,7 @@ test('PascalCheck accepts exact tool exceptions and rejects actual non-Pascal fi
       }
     }
     rmdirSync(directory);
+    rmdirSync(index);
     rmdirSync(root);
   });
   for (const path of files) writeFileSync(path, '');
