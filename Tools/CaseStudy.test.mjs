@@ -147,7 +147,9 @@ test('case blocks and optional sections render on the server', async () => {
       portfolio.replace(/<p class="label uq-kicker pixel-text"/g, '<p class="label uq-kicker"'),
       /<p class="[^"]*pixel-text/,
     );
-    assert.match(portfolio, /class="uq-header-logo"[^>]*--color-accent:#d3c296/);
+    assert.match(portfolio, /Un<span class="uq-header-logo">o<\/span>rthodox/);
+    assert.equal((portfolio.match(/class="profile-gallery-group"/g) ?? []).length, 1);
+    assert.match(portfolio, /class="profile-gallery-scrollbar"[^>]*disabled=""/);
     assert.equal((portfolio.match(/class="uq-creation-card"/g) ?? []).length, 3);
     assert.match(portfolio, /<video[^>]*preload="none"[^>]*Trailer.mp4/);
     assert.doesNotMatch(portfolio, /data-logo-position|Unorthodox logo/);

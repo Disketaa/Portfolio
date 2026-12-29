@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
 
 permissions: {}
 concurrency:
@@ -29,6 +31,24 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/cache/restore@v6
+        with:
+          path: .cache/activity/ActivitySnapshot.json
+          key: activity-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: activity-snapshot-v2-
+      - id: activity_refresh
+        continue-on-error: true
+        run: npm run activity:refresh
+        env:
+          ACTIVITY_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTIVITY_SNAPSHOT_CACHE: .cache/activity/ActivitySnapshot.json
+      - if: steps.activity_refresh.outcome == 'success'
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/activity/ActivitySnapshot.json
+          key: activity-snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - if: steps.activity_refresh.outcome != 'success'
+        run: echo "::warning::Activity refresh failed; deploying the last valid snapshot."
       - run: npm run check:push
       - uses: actions/upload-pages-artifact@v5
         with:

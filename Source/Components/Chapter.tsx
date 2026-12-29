@@ -21,8 +21,15 @@ export function Chapter({ project }: { project: Project }) {
       <span className="serial mono">DK / РАЗДЕЛ {project.number}</span>
       <SectionDivider label={project.category} />
       <h2 className="name pixel-text">
-        <HeadingText>{project.title}</HeadingText>
-        {isUnorthodox && <UnorthodoxLogo />}
+        {isUnorthodox ? (
+          <>
+            {project.title.slice(0, 2)}
+            <UnorthodoxLogo />
+            {project.title.slice(3)}
+          </>
+        ) : (
+          <HeadingText>{project.title}</HeadingText>
+        )}
       </h2>
       {project.blocks.map((block, index) => (
         <CaseBlockView key={block.kind + String(index)} block={block} />

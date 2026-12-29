@@ -1,5 +1,5 @@
-import { rename, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
 const username = 'Disketaa';
 const profileUrl = 'https://github.com/' + username;
@@ -14,6 +14,7 @@ const from = new Date(startDate.getTime() + dayMs).toISOString().slice(0, 10);
 const fromTime = from + 'T00:00:00Z';
 const toTime = today + 'T23:59:59Z';
 const target = join(import.meta.dirname, '..', 'Source', 'Content', 'ActivitySnapshot.json');
+const cache = process.env.ACTIVITY_SNAPSHOT_CACHE;
 
 async function request(url, authenticated = false, allowedStatuses = []) {
   const headers = { 'User-Agent': 'DisketaaActivity/1.0' };
@@ -157,6 +158,71 @@ async function rankedRepositories(repos) {
     .slice(0, 5);
 }
 
+async function writeSnapshot(path, snapshot) {
+  const temporary = path + '.tmp-' + process.pid;
+  try {
+    await writeFile(temporary, JSON.stringify(snapshot, null, 2) + '\n', { flag: 'wx' });
+    await rename(temporary, path);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+}
+
+function validCachedSnapshot(snapshot) {
+  if (
+    snapshot.username !== username ||
+    snapshot.profileUrl !== profileUrl ||
+    snapshot.unavailableReason !== null ||
+    !Number.isFinite(Date.parse(snapshot.checkedAt)) ||
+    !snapshot.period ||
+    !Array.isArray(snapshot.days) ||
+    ![365, 366].includes(snapshot.days.length)
+  )
+    return false;
+  const start = Date.parse(snapshot.period.from + 'T00:00:00Z');
+  const end = Date.parse(snapshot.period.to + 'T00:00:00Z');
+  if (
+    !Number.isFinite(start) ||
+    !Number.isFinite(end) ||
+    end !== start + (snapshot.days.length - 1) * dayMs ||
+    Date.parse(snapshot.checkedAt) < end ||
+    Date.parse(snapshot.checkedAt) > now.getTime()
+  )
+    return false;
+  return (
+    snapshot.days.every(
+      (day, index) =>
+        day.date === new Date(start + index * dayMs).toISOString().slice(0, 10) &&
+        Number.isSafeInteger(day.count) &&
+        day.count >= 0,
+    ) &&
+    snapshot.contributions === snapshot.days.reduce((sum, day) => sum + day.count, 0) &&
+    Number.isSafeInteger(snapshot.commits) &&
+    snapshot.commits >= 0 &&
+    Number.isSafeInteger(snapshot.publicRepositories) &&
+    snapshot.publicRepositories >= 0 &&
+    Array.isArray(snapshot.repositories)
+  );
+}
+
+async function restoreCache() {
+  if (!cache) return;
+  try {
+    const cached = JSON.parse(await readFile(cache, 'utf8'));
+    const committed = JSON.parse(await readFile(target, 'utf8'));
+    if (
+      validCachedSnapshot(cached) &&
+      Date.parse(cached.checkedAt) > (Date.parse(committed.checkedAt) || 0)
+    ) {
+      await writeSnapshot(target, cached);
+      console.log('Restored the newer successful public activity snapshot.');
+    }
+  } catch {
+    // Missing or malformed cache must never replace a checked-in snapshot.
+    console.log('Activity cache unavailable; using the committed snapshot.');
+  }
+}
+
 async function update() {
   const [days, commits, owned] = await Promise.all([
     publicCalendar(),
@@ -179,12 +245,10 @@ async function update() {
       'Public GitHub profile calendar (publicly displayed counts) and public REST API. Commit search: public default branches by author-date; rankings: owned public default branches by API since/until; updatedAt: last push.',
     unavailableReason: null,
   };
-  const temporary = target + '.tmp-' + process.pid;
-  try {
-    await writeFile(temporary, JSON.stringify(snapshot, null, 2) + '\n', { flag: 'wx' });
-    await rename(temporary, target);
-  } finally {
-    await rm(temporary, { force: true });
+  await writeSnapshot(target, snapshot);
+  if (cache) {
+    await mkdir(dirname(cache), { recursive: true });
+    await writeSnapshot(cache, snapshot);
   }
   console.log(
     'Activity snapshot: ' +
@@ -200,6 +264,7 @@ async function update() {
 }
 
 try {
+  await restoreCache();
   await update();
 } catch (error) {
   // Do not replace a prior snapshot or expose API payloads/credentials.

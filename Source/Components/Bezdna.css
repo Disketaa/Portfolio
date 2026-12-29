@@ -825,6 +825,8 @@ main #bezdna.bz p {
   text-wrap: pretty;
 }
 .bz-lead > p {
+  font-style: italic;
+  font-synthesis: style;
   text-wrap: balance;
   color: var(--color-text-secondary);
 }
@@ -971,6 +973,10 @@ main #bezdna.bz p {
 .bz-engine em {
   color: var(--color-accent);
   font-style: normal;
+}
+.bz-engine p em {
+  font-style: italic;
+  font-synthesis: style;
 }
 .bz-engine small {
   font: var(--font-caption);

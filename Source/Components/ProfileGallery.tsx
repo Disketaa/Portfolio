@@ -43,7 +43,7 @@ export function ProfileGallery() {
   const host = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const [mounted, setMounted] = useState(false);
-  // Keep the cold document free of hidden repeated cards. Prepare once before entry.
+  // The first period is prerendered in final geometry; prepare only its duplicate near entry.
   useEffect(() => {
     const element = host.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
@@ -92,29 +92,27 @@ export function ProfileGallery() {
         style={galleryStyle}
         data-gallery-mounted={mounted || undefined}
       >
-        {mounted && (
-          <div className="profile-gallery-perspective" aria-hidden="true">
-            <div className="profile-gallery-wall">
-              <div className="profile-gallery-track">
-                {[0, 1].map((period) => (
-                  <div className="profile-gallery-group" key={period}>
-                    {cards.map(({ service, row, column }, index) => (
-                      <div
-                        className="profile-gallery-card pixel-corner-mask-1 motion-color"
-                        key={index}
-                        data-drift-surface={(row + column) % 2 ? 'media' : undefined}
-                        data-drift-row={row % 3}
-                        {...hoverBlurEvents}
-                      >
-                        <ServiceContent service={service} />
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
+        <div className="profile-gallery-perspective" aria-hidden="true">
+          <div className="profile-gallery-wall">
+            <div className="profile-gallery-track">
+              {(mounted ? [0, 1] : [0]).map((period) => (
+                <div className="profile-gallery-group" key={period}>
+                  {cards.map(({ service, row, column }, index) => (
+                    <div
+                      className="profile-gallery-card pixel-corner-mask-1 motion-color"
+                      key={index}
+                      data-drift-surface={(row + column) % 2 ? 'media' : undefined}
+                      data-drift-row={row % 3}
+                      {...hoverBlurEvents}
+                    >
+                      <ServiceContent service={service} />
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
           </div>
-        )}
+        </div>
         <ul className="profile-gallery-static" aria-label="Услуги">
           {ProfileServices.map((service) => (
             <li
@@ -127,17 +125,16 @@ export function ProfileGallery() {
           ))}
         </ul>
       </div>
-      {mounted && (
-        <input
-          ref={slider}
-          className="profile-gallery-scrollbar"
-          type="range"
-          min={0}
-          max={1000}
-          defaultValue={0}
-          aria-label="Прокрутка галереи"
-        />
-      )}
+      <input
+        ref={slider}
+        className="profile-gallery-scrollbar"
+        type="range"
+        min={0}
+        max={1000}
+        defaultValue={0}
+        disabled={!mounted}
+        aria-label="Прокрутка галереи"
+      />
     </div>
   );
 }

@@ -31,6 +31,10 @@
   position: relative;
   animation: profile-gallery-flow var(--motion-gallery-duration) linear infinite paused;
 }
+.profile-gallery-window:not([data-gallery-mounted]) .profile-gallery-track {
+  animation: none;
+}
+
 .profile-gallery-track[data-gallery-running] {
   animation-play-state: running;
 }
@@ -121,8 +125,8 @@
   padding-block-end: var(--spacing-6);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .profile-gallery-window[data-gallery-mounted] .profile-gallery-static {
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .profile-gallery-static {
     display: block;
     position: absolute;
     width: var(--layout-border-hairline);
@@ -206,7 +210,11 @@
   display: none;
 }
 
-@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+.profile-gallery-scrollbar:disabled {
+  visibility: hidden;
+}
+
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .profile-gallery-scrollbar {
     display: block;
     appearance: none;

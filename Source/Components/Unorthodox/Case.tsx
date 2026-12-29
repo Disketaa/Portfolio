@@ -130,7 +130,11 @@ export function UnorthodoxLogo() {
     const heading = logo.current?.parentElement;
     if (heading) return observeUnorthodoxSway(heading, '.uq-header-logo', true);
   }, []);
-  return <span className="uq-header-logo" ref={logo} style={logoStyle} aria-hidden="true" />;
+  return (
+    <span className="uq-header-logo" ref={logo}>
+      o
+    </span>
+  );
 }
 
 const bottomCorners = { '--pixel-corner-top-scale': '0' } as CSSProperties;

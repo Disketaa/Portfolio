@@ -143,43 +143,23 @@
   font: var(--font-heading);
   font-size: var(--text-body-detail-size);
 }
-.uq-static > .name {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-module);
-}
 .uq-header-logo {
   position: relative;
-  flex: none;
-  width: var(--spacing-28);
-  aspect-ratio: 1;
+  display: inline-block;
+  width: var(--text-unorthodox-logo-width);
+  color: transparent;
 }
 .uq-header-logo::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--color-accent);
+  background: var(--color-foreground);
   mask: url('../../Assets/Unorthodox/Logo.svg') center / contain no-repeat;
-}
-
-@media (max-width: 1100px) {
-  .uq-static > .name {
-    gap: var(--spacing-5);
-  }
-  .uq-header-logo {
-    width: var(--spacing-20);
-  }
 }
 
 @media (max-width: 680px) {
   .uq-card-header h4 {
     font-size: var(--text-heading-compact-size);
-  }
-  .uq-static > .name {
-    gap: var(--spacing-3);
-  }
-  .uq-header-logo {
-    width: var(--spacing-12);
   }
 }
 

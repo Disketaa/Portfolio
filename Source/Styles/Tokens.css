@@ -104,6 +104,7 @@
   --primitive-font-family-galactic: 'Galactic Prank', 'Onest', sans-serif;
   --primitive-number-0-5: 0.5;
   --primitive-number-0-75: 0.75;
+  --primitive-em-0-72: 0.72em;
   --primitive-normal: normal;
   --primitive-none: none;
   --primitive-line-1-5: 1.5;
@@ -297,6 +298,7 @@
   /* Typography / shared family and roles */
   --text-body-family: var(--primitive-font-family-tinylorder);
   --text-prank-family: var(--primitive-font-family-galactic);
+  --text-unorthodox-logo-width: var(--primitive-em-0-72);
   --text-prank-line-height: calc(var(--primitive-px-8) / var(--primitive-px-7));
   --text-body-size: var(--primitive-px-14);
   --text-body-weight: var(--primitive-weight-400);
