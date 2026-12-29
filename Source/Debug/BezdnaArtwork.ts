@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { observeStepMotion } from '../Components/StepMotion.ts';
 
 type RGB = [number, number, number];
@@ -15,7 +15,15 @@ const orbs = [
   [50, 48, 54],
 ] as const;
 
-export type CoverTheme = { title: string; image: string; accent: string; wash: string };
+export type CoverTheme = {
+  title: string;
+  image: string;
+  accent: string;
+  wash: string;
+  playing: boolean;
+  toggle: () => void;
+  readBands: () => number[];
+};
 export type CoverProps = { onCover: (theme: CoverTheme) => void };
 
 export function backdrop(colors: RGB[], stretch = false) {
@@ -188,6 +196,7 @@ function connect(audio: HTMLAudioElement) {
     output,
     spectrum: new Float32Array(analyser.frequencyBinCount),
     bassEnd: Math.ceil(180 / binWidth),
+    middle: Math.ceil(750 / binWidth),
     trebleStart: Math.ceil(3200 / binWidth),
   };
 }
@@ -274,6 +283,7 @@ export function useArtwork() {
     const glow = frame.querySelector<HTMLElement>('.bz-glow');
     const ambient = frame.querySelector<HTMLElement>('.bz-ambient');
     let running = false;
+    let started = false;
     let timer: number | undefined;
     let bass = 0,
       high = 0;
@@ -317,8 +327,10 @@ export function useArtwork() {
       ambient.style.opacity = String(0.62 + 0.38 * peak);
     }
     function sync() {
+      if (player && !player.paused) started = true;
       const active = running && !motion.matches && !player?.paused;
       frame?.toggleAttribute('data-running', active);
+      frame?.toggleAttribute('data-idle', running && !motion.matches && !started);
       if (active && analyser.current) {
         timer ??= window.setInterval(pulse, 66);
       } else {
@@ -352,12 +364,23 @@ export function useArtwork() {
       analyser.current = null;
     };
   }, []);
-  function play() {
+  const readBands = useCallback(() => {
+    if (!analyser.current) return [];
+    const { analyser: node, spectrum, bassEnd, middle, trebleStart } = analyser.current;
+    node.getFloatFrequencyData(spectrum);
+    return [
+      bandLevel(spectrum, 1, bassEnd),
+      bandLevel(spectrum, bassEnd, middle, 1.15),
+      bandLevel(spectrum, middle, trebleStart, 1.35),
+      bandLevel(spectrum, trebleStart, spectrum.length, 1.6),
+    ];
+  }, []);
+  const play = useCallback(() => {
     const player = audio.current;
     if (!player) return;
     if (typeof AudioContext !== 'undefined') analyser.current ??= connect(player);
     if (analyser.current?.context.state === 'suspended') void analyser.current.context.resume();
     return player.play();
-  }
-  return { root, audio, play };
+  }, []);
+  return { root, audio, play, readBands };
 }

@@ -1,7 +1,7 @@
 import './Bezdna.css';
 import Left from '../Assets/Bezdna/ThickChevronLeft.svg';
 import Right from '../Assets/Bezdna/ThickChevronRight.svg';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ChangeEvent, MouseEvent, RefObject } from 'react';
 import type { CoverProps, CoverTheme } from './BezdnaArtwork.ts';
 import { backdrop, prepareCover, useArtwork } from './BezdnaArtwork.ts';
@@ -230,13 +230,9 @@ function Queue({
 
 const initialVolume = 0.5;
 function Player({ tracks, first, onCover }: CoverProps & { tracks: Song[]; first: Song }) {
-  const { root, audio, play } = useArtwork();
+  const { root, audio, play, readBands } = useArtwork();
   const [queue, setQueue] = useState(tracks);
   const [track, setTrack] = useState(first);
-  useEffect(() => {
-    const { title, image, accent, colors } = track;
-    onCover({ title, image, accent, wash: backdrop(colors, true) });
-  }, [track, onCover]);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(initialVolume);
   const [muted, setMuted] = useState(false);
@@ -261,17 +257,21 @@ function Player({ tracks, first, onCover }: CoverProps & { tracks: Song[]; first
       player.load();
     };
   }, [audio, first, root]);
-  function start() {
+  const start = useCallback(() => {
     setError('');
     play()?.catch((reason: unknown) => {
       if (reason instanceof DOMException && reason.name === 'AbortError') return;
       setError('Не удалось воспроизвести трек');
     });
-  }
-  function toggle() {
+  }, [play]);
+  const toggle = useCallback(() => {
     if (audio.current?.paused) start();
     else audio.current?.pause();
-  }
+  }, [audio, start]);
+  useEffect(() => {
+    const { title, image, accent, colors } = track;
+    onCover({ title, image, accent, wash: backdrop(colors, true), playing, toggle, readBands });
+  }, [track, onCover, playing, toggle, readBands]);
   function select(song: Song, resume = true) {
     const player = audio.current;
     if (!player) return;
