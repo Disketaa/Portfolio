@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import { bezdna } from '../Content/Bezdna.ts';
+import play from '../Assets/Icons/Play.svg';
 
 type Point = [number, number];
 type Box = { x: number; y: number; w: number; h: number };
@@ -120,6 +121,7 @@ const phases = [...bezdna.directions.map(() => 0), ...bezdna.directions.map(() =
 
 export function DiveArrows() {
   const id = useId();
+  const maskId = id + '-play';
   const ref = useRef<SVGSVGElement>(null);
   useLayoutEffect(() => {
     const svg = ref.current;
@@ -139,16 +141,25 @@ export function DiveArrows() {
   return (
     <svg ref={ref} className="bz-arrows" aria-hidden="true">
       <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="14" height="14">
+          <image href={play} width="14" height="14" />
+        </mask>
         <marker
           id={id}
-          markerWidth="10"
-          markerHeight="12"
-          refX="10"
-          refY="6"
+          markerWidth="14"
+          markerHeight="14"
+          refX="12"
+          refY="7"
           orient="auto"
           markerUnits="userSpaceOnUse"
         >
-          <path d="M0 0H4V2H7V4H10V8H7V10H4V12H0Z" fill="currentColor" />
+          <rect
+            width="14"
+            height="14"
+            fill="currentColor"
+            stroke="none"
+            mask={'url(#' + maskId + ')'}
+          />
         </marker>
       </defs>
       {phases.map((phase, i) => (

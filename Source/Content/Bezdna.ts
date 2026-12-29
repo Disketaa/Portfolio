@@ -1,10 +1,11 @@
+import play from '../Assets/Bezdna/Play.svg';
+import profile from '../Assets/Bezdna/Profile.svg';
+import grid from '../Assets/Bezdna/Grid.svg';
+
 export const bezdna = {
   background: '#cebafa',
   lavender: '#dbd2f5',
-  media: null as { film: string; poster: string } | null,
   lead: 'Плеер для открытия новой музыки.',
-  intro:
-    'Выберите трек, который нравится, и включите Дайв. Пока играет музыка, плеер соберёт продолжение.',
   dive: [
     { strong: 'Дайв' },
     ' — режим рекомендаций, который автоматически подбирает новую музыку на основе выбранного трека.',
@@ -16,7 +17,12 @@ export const bezdna = {
       icon: 'Download',
       colorKey: 'download',
     },
-    { label: 'Репо', href: 'https://github.com/Disketaa/Bezdna', icon: 'Github', colorKey: 'repo' },
+    {
+      label: 'Репозиторий',
+      href: 'https://github.com/Disketaa/Bezdna',
+      icon: 'Github',
+      colorKey: 'repo',
+    },
   ] as const,
   tags: [
     { label: 'Rust', icon: 'Gear' },
@@ -25,9 +31,9 @@ export const bezdna = {
     { label: 'SQLite', icon: 'Modular' },
   ] as const,
   directions: [
-    { icon: 'Music', title: 'Похожие треки', tone: 'blue' },
-    { icon: 'Profile', title: 'Похожие артисты', tone: 'red' },
-    { icon: 'Modular', title: 'Тот же жанр', tone: 'teal' },
+    { icon: play, title: 'Похожие треки', colorKey: 'download' },
+    { icon: profile, title: 'Похожие артисты', colorKey: 'blend' },
+    { icon: grid, title: 'Тот же жанр', colorKey: 'repo' },
   ] as const,
   selection:
     'Дайв учитывает историю прослушиваний, исключает треки с дизлайком и отсеивает недавние повторы.',

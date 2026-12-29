@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent, CSSProperties } from 'react';
 import { SectionDivider } from '../Components/SectionDivider.tsx';
 import { PixelTagList } from '../Components/PixelTags.tsx';
-import { getTagToneStyle } from '../Components/TagTone.ts';
+import type { CoverProps, CoverTheme } from './BezdnaArtwork.ts';
 import { DiveArrows } from './DiveArrows.tsx';
 import { getIconMaskStyle } from '../Components/IconAssets.ts';
-import { CasePlayer } from '../Components/CasePlayer.tsx';
 import { useFullBleedLayer } from '../Components/UseFullBleedLayer.ts';
 import { observeStepMotion } from '../Components/StepMotion.ts';
 import type { Project } from '../Content/Portfolio.ts';
@@ -15,6 +14,7 @@ import logo from '../Assets/Bezdna/Logo.png';
 import './Bezdna.css';
 
 const defaults = {
+  fromCover: true,
   paper: copy.background,
   download: '#5b5ebe',
   repo: '#8972bb',
@@ -24,14 +24,15 @@ const colorFields = [
   { key: 'paper', label: 'Фон кейса' },
   { key: 'download', label: 'Скачать' },
   { key: 'repo', label: 'Репо' },
-  { key: 'accent', label: 'Теги и подложка' },
+  { key: 'accent', label: 'Теги' },
 ] as const;
 const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
-function readColor(key: keyof typeof defaults) {
+function readColor(key: (typeof colorFields)[number]['key']) {
   const value = params.get(key) ?? '';
   return /^#[a-f0-9]{6}$/i.test(value) ? value : defaults[key];
 }
 let settings = {
+  fromCover: params.get('cover') !== 'off',
   paper: readColor('paper'),
   download: readColor('download'),
   repo: readColor('repo'),
@@ -46,9 +47,15 @@ function subscribe(listener: () => void) {
 }
 const snapshot = () => settings;
 function update(next: typeof settings) {
-  if (colorFields.every(({ key }) => next[key] === settings[key])) return;
+  if (
+    next.fromCover === settings.fromCover &&
+    colorFields.every(({ key }) => next[key] === settings[key])
+  )
+    return;
   settings = next;
   const url = new URL(location.href);
+  if (settings.fromCover) url.searchParams.delete('cover');
+  else url.searchParams.set('cover', 'off');
   colorFields.forEach(({ key }) => {
     url.searchParams.set(key, settings[key]);
   });
@@ -64,6 +71,9 @@ export function BezdnaPanel() {
     const field = colorFields.find(({ key }) => key === name);
     if (field) update({ ...colors, [field.key]: value });
   }
+  function toggleCover() {
+    update({ ...colors, fromCover: !colors.fromCover });
+  }
   function toggleBackground() {
     update({ ...colors, paper: colors.paper === copy.lavender ? copy.background : copy.lavender });
   }
@@ -73,27 +83,35 @@ export function BezdnaPanel() {
   return (
     <div className="debug-playground-controls">
       <label className="debug-playground-actions">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={colors.paper === copy.lavender}
-          onChange={toggleBackground}
-        />
-        Светлая лаванда
+        <input type="checkbox" role="switch" checked={colors.fromCover} onChange={toggleCover} />
+        Цвета обложки
       </label>
-      {colorFields.map(({ key, label }) => (
-        <label key={key} className="debug-playground-actions">
-          <input
-            type="color"
-            name={key}
-            aria-label={label}
-            value={colors[key]}
-            onChange={changeColor}
-          />
-          <span>{label}</span>
-          <output>{colors[key]}</output>
-        </label>
-      ))}
+      {!colors.fromCover && (
+        <>
+          <label className="debug-playground-actions">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={colors.paper === copy.lavender}
+              onChange={toggleBackground}
+            />
+            Светлая лаванда
+          </label>
+          {colorFields.map(({ key, label }) => (
+            <label key={key} className="debug-playground-actions">
+              <input
+                type="color"
+                name={key}
+                aria-label={label}
+                value={colors[key]}
+                onChange={changeColor}
+              />
+              <span>{label}</span>
+              <output>{colors[key]}</output>
+            </label>
+          ))}
+        </>
+      )}
       <div className="debug-playground-actions">
         <button type="button" onClick={resetColors}>
           Сброс
@@ -104,36 +122,37 @@ export function BezdnaPanel() {
   );
 }
 
-const bezdnaPlayerPalette = {
-  '--color-background': '#0e0f18',
-  '--color-foreground': '#f4f1fc',
-  '--color-accent': '#cebafa',
-  '--color-muted': '#a6a6bc',
-} as CSSProperties;
-const wellStyles = Array.from({ length: 10 }, (_, i) => ({
-  width: String(100 * 0.79 ** i) + '%',
-  top: String(71 - 71 * 0.79 ** i) + '%',
-}));
-function Media() {
+const Player = lazy(() => import('./BezdnaPlayer.tsx'));
+
+function Media({ onCover }: CoverProps) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        setNear(true);
+      },
+      { rootMargin: '480px' },
+    );
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
   return (
-    <div className="bz-media">
-      {copy.media ? (
-        <CasePlayer {...copy.media} label="Демонстрация Bezdna" palette={bezdnaPlayerPalette} />
-      ) : (
-        <div
-          className="bz-poster pixel-corner-mask-1"
-          role="img"
-          aria-label="Дайв. Место для видео о Bezdna"
-        >
-          <div className="bz-well" aria-hidden="true">
-            {wellStyles.map((style, i) => (
-              <i key={i} style={style} />
-            ))}
-          </div>
-          <span className="mono">Bezdna / Видео</span>
-          <b>Дайв</b>
-          <span className="mono">В подготовке</span>
-        </div>
+    <div ref={frame} className="bz-media pixel-corner-mask-1">
+      {near && (
+        <Suspense fallback={null}>
+          <Player onCover={onCover} />
+        </Suspense>
       )}
     </div>
   );
@@ -165,13 +184,21 @@ const bars = [3, 5, 9, 6, 3, 7, 11, 8, 4, 6, 3].map((height) => ({
   height: String(height * 8) + '%',
 }));
 
-function Dive() {
+const directionIcons = new Map(
+  copy.directions.map(({ icon }) => [icon, { maskImage: 'url(' + JSON.stringify(icon) + ')' }]),
+);
+type DiveColors = Record<(typeof copy.directions)[number]['colorKey'], CSSProperties>;
+
+function Dive({ colors }: { colors: DiveColors }) {
   const graph = useDiveMotion();
+  const head = useDiveMotion();
   return (
     <div className="bz-dive">
       <SectionDivider label="Рекомендации" />
-      <div className="bz-dive-head">
-        <h3>Как работает Дайв</h3>
+      <div className="bz-dive-head" ref={head}>
+        <h3>
+          Как работает <span>Дайв</span>
+        </h3>
         <CopyText text={copy.dive} />
       </div>
       <div
@@ -186,22 +213,22 @@ function Dive() {
           <h4>Ваш трек</h4>
         </div>
         <ul className="bz-paths" aria-label="Где Дайв ищет музыку">
-          {copy.directions.map(({ title, icon, tone }) => (
+          {copy.directions.map(({ title, icon, colorKey }) => (
             <li
               className="pixel-corner-mask-1"
               key={title}
-              style={getTagToneStyle(tone)}
+              style={colors[colorKey]}
               data-step="route"
             >
-              <span className="pixel-icon" style={getIconMaskStyle(icon)} aria-hidden="true" />
-              {title}
+              <span className="pixel-icon" style={directionIcons.get(icon)} aria-hidden="true" />
+              <span className="bz-card-label">{title}</span>
             </li>
           ))}
         </ul>
         <div className="bz-filter pixel-corner-mask-1" data-step="filter">
           <h4>
             <span className="bz-funnel" aria-hidden="true" />
-            Отбор
+            <span className="bz-card-label">Отбор</span>
           </h4>
           <p>{copy.selection}</p>
         </div>
@@ -211,12 +238,12 @@ function Dive() {
               <i key={i} style={style} />
             ))}
           </div>
-          <h4>Следующий трек</h4>
-          <span className="mono">В очереди</span>
+          <h4 className="bz-card-label">Следующий трек</h4>
+          <span className="mono bz-card-label">В очереди</span>
         </div>
         <div className="bz-feedback" data-step="feedback">
           <img src={heart} alt="" width="20" height="20" />
-          {copy.feedback}
+          <span className="bz-card-label">{copy.feedback}</span>
         </div>
       </div>
     </div>
@@ -235,11 +262,21 @@ function relativeLuminance(color: string) {
 }
 
 export default function Bezdna({ project }: { project: Project }) {
-  const { paper, download, repo, accent } = useSyncExternalStore(subscribe, snapshot);
-  const linkStyles = useMemo(
+  const colors = useSyncExternalStore(subscribe, snapshot);
+  const [cover, setCover] = useState<CoverTheme>();
+  const { fromCover } = colors;
+  const accent = fromCover ? (cover?.accent ?? copy.background) : colors.accent;
+  const paper = fromCover ? '#0e0f18' : colors.paper;
+  const download = fromCover ? accent : colors.download;
+  const repo = fromCover ? 'color-mix(in srgb, ' + accent + ' 74%, #f4f1fc)' : colors.repo;
+  const wash = useMemo(() => ({ backgroundImage: cover?.wash }), [cover]);
+  const colorStyles = useMemo(
     () => ({
       download: { '--color-tag-tone': download } as CSSProperties,
       repo: { '--color-tag-tone': repo } as CSSProperties,
+      blend: {
+        '--color-tag-tone': 'color-mix(in srgb, ' + download + ' 50%, ' + repo + ')',
+      } as CSSProperties,
     }),
     [download, repo],
   );
@@ -250,19 +287,23 @@ export default function Bezdna({ project }: { project: Project }) {
     () =>
       ({
         backgroundColor: paper,
-        color: luminance < 0.18 ? 'white' : '#0e0f18',
+        color: fromCover ? '#f4f1fc' : luminance < 0.18 ? 'white' : '#0e0f18',
+        '--color-accent': fromCover ? accent : 'currentcolor',
         '--color-tag-tone': accent,
       }) as CSSProperties,
-    [paper, luminance, accent],
+    [paper, luminance, accent, fromCover],
   );
   return (
     <section
       id={project.id}
       className="chapter bz chapter-paper"
+      data-cover={fromCover || undefined}
       data-dark-accent={darkAccent || undefined}
       style={chapterStyle}
     >
-      <div ref={background} className="bz-background" aria-hidden="true" />
+      <div ref={background} className="bz-background" aria-hidden="true">
+        {fromCover && cover && <div className="bz-wash" key={cover.accent} style={wash} />}
+      </div>
       <span className="serial mono">DK / РАЗДЕЛ {project.number}</span>
       <SectionDivider label={project.category} />
       <div className="bz-grid">
@@ -275,15 +316,7 @@ export default function Bezdna({ project }: { project: Project }) {
             <PixelTagList items={copy.tags} />
           </header>
           <div className="bz-lead">
-            <h3>
-              <span aria-hidden="true" className="bz-lead-marker">
-                <span>{copy.lead}</span>
-              </span>
-              <span className="bz-lead-text">
-                <span>{copy.lead}</span>
-              </span>
-            </h3>
-            <p>{copy.intro}</p>
+            <h3>{copy.lead}</h3>
             <SectionDivider />
             <div className="bz-links">
               {copy.links.map(({ label, href, icon, colorKey }) => (
@@ -293,7 +326,7 @@ export default function Bezdna({ project }: { project: Project }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bz-link pixel-corner-mask-1 motion-color"
-                  style={linkStyles[colorKey]}
+                  style={colorStyles[colorKey]}
                 >
                   <span className="pixel-icon" aria-hidden="true" style={getIconMaskStyle(icon)} />
                   {label}
@@ -302,8 +335,8 @@ export default function Bezdna({ project }: { project: Project }) {
             </div>
           </div>
         </div>
-        <Media />
-        <Dive />
+        <Media onCover={setCover} />
+        <Dive colors={colorStyles} />
       </div>
     </section>
   );
