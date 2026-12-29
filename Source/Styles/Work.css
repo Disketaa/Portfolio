@@ -185,6 +185,25 @@
   pointer-events: none;
 }
 
+@media (max-width: 680px) {
+  .chapter.chapter-paper {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .chapter.chapter-paper > .section-divider {
+    margin-inline: 0;
+  }
+  .chapter.chapter-paper::before,
+  .chapter.chapter-paper::after {
+    display: none;
+  }
+  .chapter.chapter-paper > .serial {
+    inset-inline-start: 0;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+}
+
 .chapter > .serial {
   position: absolute;
   left: var(--spacing-2);

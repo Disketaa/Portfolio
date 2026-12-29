@@ -172,22 +172,6 @@
 }
 
 @media (max-width: 680px) {
-  .uq-static {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-  }
-  .uq-static > .section-divider {
-    margin-inline: 0;
-  }
-  .uq-static::before,
-  .uq-static::after {
-    display: none;
-  }
-  .uq-static > .serial {
-    inset-inline-start: 0;
-    writing-mode: horizontal-tb;
-    transform: none;
-  }
   .uq-card-header h4 {
     font-size: var(--text-heading-compact-size);
   }
