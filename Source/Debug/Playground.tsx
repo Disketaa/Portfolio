@@ -284,12 +284,30 @@ function Colors() {
   );
 }
 
+function FontPrankPreview({ onShow }: { onShow: () => void }) {
+  function show() {
+    document.dispatchEvent(new Event('disketaa:font-prank-preview'));
+    onShow();
+  }
+
+  return (
+    <div className="debug-playground-controls">
+      <div className="debug-playground-actions">
+        <button type="button" onClick={show}>
+          Show / Reset Font Prank
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const designTools = [
   { id: 'typography', label: 'Typography', Component: Typography },
   { id: 'colors', label: 'Colors', Component: Colors },
   { id: 'pixel-scanner', label: 'Pixel Scanner', Component: PixelScannerPanel },
   { id: 'particle-rays', label: 'Particle Rays', Component: ParticleRaysPanel },
   { id: 'contact-art', label: 'Contact Art', Component: ContactArtPanel },
+  { id: 'font-prank', label: 'Font Prank', Component: FontPrankPreview },
 ];
 
 export function Playground() {
@@ -311,6 +329,10 @@ export function Playground() {
   }
   function endButton(event: PointerEvent<HTMLButtonElement>) {
     if (!expanded && drag.end(event) && event.pointerType === 'touch') setExpanded(true);
+  }
+
+  function collapse() {
+    setExpanded(false);
   }
 
   function changeTool(event: ChangeEvent<HTMLSelectElement>) {
@@ -374,7 +396,7 @@ export function Playground() {
         </button>
       </header>
       <div id="debug-playground-panel" className="debug-playground-panel" hidden={!expanded}>
-        {activeTool?.Component && <activeTool.Component />}
+        {activeTool?.Component && <activeTool.Component onShow={collapse} />}
       </div>
     </aside>
   );

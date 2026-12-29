@@ -1,5 +1,7 @@
-:root[data-font-prank] :is(main, .font-prank) * {
-  font-family: var(--text-body-family) !important;
+:root[data-font-prank] :is(main, .scroll-timeline) * {
+  font-family: var(--text-prank-family) !important;
+  font-weight: var(--text-body-weight) !important;
+  overflow-wrap: anywhere;
 }
 
 .font-prank {
@@ -41,6 +43,10 @@
   pointer-events: auto;
   opacity: 1;
   transform: translateY(0);
+}
+
+.font-prank[hidden] {
+  display: none;
 }
 
 .prank-icon,

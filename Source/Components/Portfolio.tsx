@@ -8,7 +8,7 @@ import { ProfileSection } from './Profile.tsx';
 import { WorkIndex } from './WorkIndex.tsx';
 import { ScrollTimeline } from './ScrollTimeline.tsx';
 import { PixelScanner } from './PixelScanner.tsx';
-import { TextAnimations } from './TextAnimations.tsx';
+import { MotionStartup } from './MotionStartup.tsx';
 import { FontPrank } from './FontPrank.tsx';
 
 const contentStyle: CSSProperties = { position: 'relative', zIndex: 1 };
@@ -32,7 +32,7 @@ export function Portfolio() {
         </defs>
       </svg>
       <PixelScanner />
-      <TextAnimations />
+      <MotionStartup />
       <a className="skip" href="#work">
         Перейти к избранным работам
       </a>

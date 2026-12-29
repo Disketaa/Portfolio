@@ -98,10 +98,6 @@ summary {
   color: var(--color-muted);
 }
 
-[data-shelves-hidden] > .heading-punctuation {
-  color: transparent;
-}
-
 .section-title {
   font: var(--font-display-section);
   letter-spacing: var(--text-display-letter-spacing);
@@ -194,7 +190,7 @@ summary {
 
 /* Keep the alpha threshold on pixel text, not Onest headings, media or containers. */
 :root[data-debug-heading-pixel] .pixel-text,
-:root:not([data-debug-body-plain], [data-font-prank]) main p {
+:root:not([data-debug-body-plain]) main p {
   filter: url('#pixel-crisp');
 }
 
@@ -223,7 +219,7 @@ summary {
   color: var(--color-accent);
 }
 
-/* A bounded, noninteractive startup veil shares the existing text-motion gate. */
+/* Resource loader only: the native text is never animated on entry. */
 @media (prefers-reduced-motion: no-preference) {
   :root::after {
     position: fixed;
@@ -235,10 +231,10 @@ summary {
     visibility: hidden;
     pointer-events: none;
     transition:
-      opacity calc(var(--motion-wordmark-duration) * 0.75),
-      visibility calc(var(--motion-wordmark-duration) * 0.75);
+      opacity var(--motion-startup-veil-duration),
+      visibility var(--motion-startup-veil-duration);
   }
-  :root[data-text-motion-pending]::after {
+  :root[data-site-loading]::after {
     opacity: 1;
     visibility: visible;
   }

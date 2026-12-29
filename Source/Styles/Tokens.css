@@ -92,18 +92,16 @@
   --primitive-px-0: 0px;
   --primitive-duration-180ms: 0.18s;
   --primitive-duration-28ms: 0.028s;
-  --primitive-duration-32ms: 0.032s;
   --primitive-duration-400ms: 0.4s;
   --primitive-duration-600ms: 0.6s;
+  --primitive-duration-825ms: 0.825s;
   --primitive-duration-1100ms: 1.1s;
   --primitive-duration-9600ms: 9.6s;
   --primitive-duration-1600ms: 1.6s;
-  --primitive-px-92: 92px;
-  --primitive-angle-12deg: 12deg;
   --primitive-curve-smooth: cubic-bezier(0.45, 0, 0.2, 1);
   --primitive-font-family-tinylorder: 'Tinylorder', 'Onest', sans-serif;
   --primitive-font-family-onest: 'Onest', sans-serif;
-  --primitive-font-family-great-vibes: 'Great Vibes', cursive;
+  --primitive-font-family-galactic: 'Galactic Prank', 'Onest', sans-serif;
   --primitive-number-0-5: 0.5;
   --primitive-number-0-75: 0.75;
   --primitive-normal: normal;
@@ -125,7 +123,6 @@
   --primitive-line-0-91: 0.91;
   --primitive-vw-3-2: 3.2vw;
   --primitive-line-1-11: 1.11;
-  --primitive-line-1-15: 1.15;
   --primitive-px-28: 28px;
   --primitive-px-40: 40px;
   --primitive-px-58: 58px;
@@ -286,22 +283,21 @@
   /* Motion */
   --motion-duration-fast: var(--primitive-duration-180ms);
   --layout-toast-width: var(--primitive-px-264);
+  --motion-startup-veil-duration: var(--primitive-duration-825ms);
   --motion-veil-duration: var(--primitive-duration-600ms);
   --motion-veil-blur-radius: var(--primitive-px-12);
-  --motion-text-split-duration: var(--primitive-duration-600ms);
-  --motion-text-split-stagger: var(--primitive-duration-32ms);
   --motion-text-blur-duration: var(--primitive-duration-400ms);
   --motion-text-blur-stagger: var(--primitive-duration-28ms);
   --motion-text-blur-radius: var(--primitive-px-4);
-  --motion-wordmark-duration: var(--primitive-duration-1100ms);
+  --motion-counter-half-duration: var(--primitive-duration-1100ms);
   --motion-step-cycle: var(--primitive-duration-9600ms);
   --motion-wordmark-warp-duration: var(--primitive-duration-1600ms);
-  --motion-wordmark-travel: var(--primitive-px-92);
-  --motion-wordmark-skew: var(--primitive-angle-12deg);
-  --motion-wordmark-easing: var(--primitive-curve-smooth);
+  --motion-smooth-easing: var(--primitive-curve-smooth);
 
   /* Typography / shared family and roles */
   --text-body-family: var(--primitive-font-family-tinylorder);
+  --text-prank-family: var(--primitive-font-family-galactic);
+  --text-prank-line-height: calc(var(--primitive-px-8) / var(--primitive-px-7));
   --text-body-size: var(--primitive-px-14);
   --text-body-weight: var(--primitive-weight-400);
   --text-body-line-height: var(--primitive-line-1-5);
@@ -468,18 +464,9 @@
   );
 }
 
-/* Owner-approved alternate type mode; never persisted. */
+/* Seven rows of glyphs plus one clear grid row in the alternate mode. */
 :root[data-font-prank] {
-  --text-body-family: var(--primitive-font-family-great-vibes);
-  --text-body-letter-spacing: var(--primitive-px-0);
-  --text-caption-letter-spacing: var(--text-body-letter-spacing);
-  --text-timeline-family: var(--text-body-family);
-  --text-wordmark-family: var(--primitive-font-family-onest);
-  --text-display-family: var(--text-body-family);
-  --text-heading-family: var(--text-body-family);
-  --text-display-weight: var(--text-body-weight);
-  --text-heading-weight: var(--text-body-weight);
-  --text-display-line-height: var(--primitive-line-1-15);
-  --text-display-section-line-height: var(--primitive-line-1-15);
-  --text-heading-line-height: var(--primitive-line-1-15);
+  --text-display-line-height: var(--text-prank-line-height);
+  --text-display-section-line-height: var(--text-prank-line-height);
+  --text-heading-line-height: var(--text-prank-line-height);
 }

@@ -183,14 +183,8 @@ figure {
 :root:not([data-site-motion-ready]) .hero-study-portrait[data-raster-ready] canvas {
   animation-play-state: paused;
 }
-:root[data-text-motion-pending] :is(.word, .hero-study-title) {
-  opacity: 0;
-}
 .hero-study-muted {
   color: var(--color-text-secondary);
-}
-.hero-study-title[data-shelves-hidden] > .hero-study-muted {
-  color: transparent;
 }
 
 @media (min-width: 681px) {

@@ -95,7 +95,7 @@ function useActivityCountUp(sectionRef: RefObject<HTMLElement | null>) {
       },
     );
     const styles = getComputedStyle(document.documentElement);
-    const durationToken = styles.getPropertyValue('--motion-wordmark-duration').trim();
+    const durationToken = styles.getPropertyValue('--motion-counter-half-duration').trim();
     const duration =
       2 * Number.parseFloat(durationToken) * (durationToken.endsWith('ms') ? 1 : 1000);
     if (!Number.isFinite(duration) || duration <= 0 || !counters.length) return;

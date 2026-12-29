@@ -33,7 +33,7 @@ export function ProfileSection() {
     >
       <SectionDivider label={profileLabel} />
       <div className="profile-title section-heading section-heading-row">
-        <h2 id="profile-title" className="section-title" data-shelves-reveal="">
+        <h2 id="profile-title" className="section-title">
           <HeadingText>Всё это —</HeadingText>
           <br />
           <HeadingText>не в один промпт.</HeadingText>

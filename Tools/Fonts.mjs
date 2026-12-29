@@ -90,9 +90,7 @@ export async function main() {
     return;
   }
   // Prepare only the explicitly approved active faces.
-  const inputs = ['Onest.ttf', 'Tinylorder.ttf', 'GreatVibes.ttf'].map((name) =>
-    join(originals, name),
-  );
+  const inputs = ['Onest.ttf', 'Tinylorder.ttf'].map((name) => join(originals, name));
   for (const input of inputs) {
     if (!existsSync(input)) throw new Error('Missing active font original: ' + input);
   }
@@ -110,6 +108,11 @@ export async function main() {
     console.log(`Subset ${input} -> ${output}`);
     run(python, [join(root, 'Tools/Fonts.py'), input, output, characterFile]);
   }
+  run(python, [
+    join(root, 'Tools/GalacticFont.py'),
+    join(originals, 'Monocraft.ttf'),
+    join(prepared, 'GalacticPrank.woff2'),
+  ]);
   console.log('Originals were not modified. Review generated WOFF2 files before committing.');
 }
 

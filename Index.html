@@ -55,11 +55,11 @@
       crossorigin
     />
     <script>
-      // Hide only the first animated text before hydration, with a bounded fail-open.
+      // Bound the resource-loading veil independently of any text effects.
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.setAttribute('data-text-motion-pending', '');
+        document.documentElement.setAttribute('data-site-loading', '');
         window.setTimeout(
-          () => document.documentElement.removeAttribute('data-text-motion-pending'),
+          () => document.documentElement.removeAttribute('data-site-loading'),
           3000,
         );
       }

@@ -6,7 +6,7 @@ import { milliseconds } from './MotionTokens.ts';
 import { onSiteMotionReady } from './AnimationStartup.ts';
 
 const seenKey = 'disketaa:font-prank:seen';
-const question = ['Не нравится', 'пиксельный шрифт?'];
+const question = ['Не нравится шрифт?'];
 const response = ['Ну как, лучше?)'];
 
 function hasSeen() {
@@ -23,6 +23,13 @@ function remember() {
   } catch {
     // The trigger also disconnects for browsers without storage.
   }
+}
+
+function loadPrankFont() {
+  return document.fonts.load('1em "Galactic Prank"', '\u0410\u0430Zz0123456789').then(
+    (faces) => faces.length > 0 && faces.every((face) => face.status === 'loaded'),
+    () => false,
+  );
 }
 
 function applyFont(active: boolean) {
@@ -100,10 +107,7 @@ export function FontPrank() {
         setVisible(true);
         recordFontPrank('shown');
         // Load only after the visitor has actually reached the notification.
-        fontReady.current = document.fonts.load('1em "Great Vibes"', 'АаZz').then(
-          () => true,
-          () => false,
-        );
+        fontReady.current = loadPrankFont();
         if (target) {
           window.addEventListener('scroll', continued, { passive: true });
         }
@@ -125,6 +129,25 @@ export function FontPrank() {
     });
     stopTrigger.current = stop;
     return stop;
+  }, []);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    function preview() {
+      stopTrigger.current();
+      request.current += 1;
+      cancelTransition();
+      press.current?.cancel();
+      applyFont(false);
+      if (popup.current) popup.current.hidden = false;
+      setSwapped(false);
+      setVisible(true);
+      fontReady.current = loadPrankFont();
+    }
+    document.addEventListener('disketaa:font-prank-preview', preview);
+    return () => {
+      document.removeEventListener('disketaa:font-prank-preview', preview);
+    };
   }, []);
 
   useEffect(
@@ -203,7 +226,12 @@ export function FontPrank() {
       applyFont(next);
       setSwapped(next);
       recordFontPrank(next ? 'changed' : 'restored');
-      if (!next) setVisible(false);
+      if (!next) {
+        // The veil is fully opaque here. Suppress the toast before it reveals
+        // the page, rather than letting its independent CSS exit fade leak through.
+        if (card) card.hidden = true;
+        setVisible(false);
+      }
     }
     if (overlay && transition.current) {
       const entering = transition.current;

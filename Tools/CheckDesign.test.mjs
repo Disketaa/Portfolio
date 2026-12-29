@@ -192,7 +192,7 @@ test('approved @font-face descriptors remain exact and local', () => {
   const css =
     face('Tinylorder', '400', 'Tinylorder') +
     face('Onest', '100 900', 'Onest') +
-    face('Great Vibes', '400', 'GreatVibes', 'swap');
+    face('Galactic Prank', '400', 'GalacticPrank', 'swap');
   assert.deepEqual(violations(css, fontSheet), []);
   for (const invalid of [
     css.replace('100 900', '100 800'),

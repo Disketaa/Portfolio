@@ -14,7 +14,7 @@ export function Hero() {
       <div className="hero-introduction">
         <SectionBookend label="01 / Введение" />
         <div className="hero-study-grid">
-          <h2 className="hero-study-title" data-shelves-reveal="">
+          <h2 className="hero-study-title">
             <span className="hero-study-muted">Продуктовый</span> дизайнер
             <br />
             <span className="hero-study-muted">и</span> разработчик
