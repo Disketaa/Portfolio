@@ -48,7 +48,7 @@ function Cassette({ cover }: Cover) {
           ))}
           <div className="bz-sticker pixel-corner-mask-1">
             <div className="bz-print">
-              <img src={cover?.image ?? logo} alt="" />
+              <img src={cover?.image ?? logo} alt="" loading="lazy" />
               <div className="bz-print-track">
                 <strong>{cover?.title ?? 'Bezdna'}</strong>
                 {cover?.artist && <span>{cover.artist}</span>}

@@ -332,7 +332,27 @@ export function attachScrollTimeline(nav: HTMLElement): () => void {
     render();
   }
 
-  const mutation = new MutationObserver(() => {
+  function containsHeading(node: Node) {
+    return node instanceof Element && (node.matches('h1,h2') || !!node.querySelector('h1,h2'));
+  }
+  function changesNavigation(record: MutationRecord) {
+    const { target, type } = record;
+    if (target === main) return type === 'childList' || record.attributeName === 'id';
+    const element = target instanceof Element ? target : target.parentElement;
+    const section = element?.closest('main.frame > section');
+    if (!(section instanceof HTMLElement) || section.parentElement !== main) return false;
+    if (type === 'attributes') return target === section;
+    // Explicit labels win over headings. Player clocks and other content are not navigation.
+    if (section.dataset.timelineLabel || section.getAttribute('aria-label')) return false;
+    if (element?.closest('h1,h2')) return true;
+    return (
+      type === 'childList' &&
+      (Array.from(record.addedNodes).some(containsHeading) ||
+        Array.from(record.removedNodes).some(containsHeading))
+    );
+  }
+  const mutation = new MutationObserver((records) => {
+    if (!records.some(changesNavigation)) return;
     structureDirty = true;
     invalidateLayout();
   });

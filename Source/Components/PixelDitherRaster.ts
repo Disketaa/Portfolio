@@ -19,7 +19,7 @@ export function scannerRasterGrid(
   scanner: HTMLCanvasElement | null,
   local = false,
 ) {
-  const view = scanner?.getBoundingClientRect();
+  const view = local ? undefined : scanner?.getBoundingClientRect();
   const pitch = getPixelScannerSettings().props.pixelSize;
   const rx = scanner && view?.width ? scanner.width / view.width : 1;
   const ry = scanner && view?.height ? scanner.height / view.height : 1;
@@ -104,6 +104,7 @@ export function observeScannerRaster(
   host: HTMLElement,
   scanner: HTMLCanvasElement | null,
   schedule: () => void,
+  localGrid?: MediaQueryList,
 ): () => void {
   const resize = new ResizeObserver(schedule);
   resize.observe(host);
@@ -112,13 +113,39 @@ export function observeScannerRaster(
   if (scanner)
     scannerResize.observe(scanner, { attributes: true, attributeFilter: ['width', 'height'] });
   const unsubscribe = subscribePixelScannerSettings(schedule);
-  window.addEventListener('scroll', schedule, { passive: true });
+  // Desktop rasters align to the scanner while scrolling. Local mobile grids
+  // only need a fresh frame on entry, resize, or grid-setting changes.
+  let visible = false;
+  const unlisten = () => {
+    window.removeEventListener('scroll', schedule);
+  };
+  const updateScroll = () => {
+    if (!visibility || (visible && !localGrid?.matches))
+      window.addEventListener('scroll', schedule, { passive: true });
+    else unlisten();
+    if (visible) schedule();
+  };
+  const visibility =
+    typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(
+          ([entry]) => {
+            visible = entry?.isIntersecting ?? false;
+            updateScroll();
+          },
+          localGrid ? { threshold: [0, 0.001] } : { rootMargin: '96px' },
+        );
+  if (visibility) visibility.observe(host);
+  else updateScroll();
+  localGrid?.addEventListener('change', updateScroll);
   window.addEventListener('resize', schedule);
   return () => {
     resize.disconnect();
     scannerResize.disconnect();
     unsubscribe();
-    window.removeEventListener('scroll', schedule);
+    visibility?.disconnect();
+    localGrid?.removeEventListener('change', updateScroll);
+    unlisten();
     window.removeEventListener('resize', schedule);
   };
 }

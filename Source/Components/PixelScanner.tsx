@@ -215,6 +215,7 @@ export function PixelScanner() {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let reduce = motionQuery.matches;
     let scrollY = window.scrollY;
+    let scrollDirty = false;
     let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     let backgroundCleared = false;
     const view = { width: 1, height: 1, ratio: 1 };
@@ -323,6 +324,10 @@ export function PixelScanner() {
     const frame = (now: number) => {
       raf = 0;
       if (!visible || document.hidden) return;
+      if (scrollDirty) {
+        scrollY = window.scrollY;
+        scrollDirty = false;
+      }
       const current = settingsRef.current;
       if (current.dpr !== sizedDpr) resize();
       if (!isDrawable()) {
@@ -373,7 +378,7 @@ export function PixelScanner() {
         !raf &&
         visible &&
         !document.hidden &&
-        (isDrawable() || !backgroundCleared)
+        (scrollDirty || isDrawable() || !backgroundCleared)
       ) {
         last = 0;
         raf = requestAnimationFrame(frame);
@@ -423,9 +428,9 @@ export function PixelScanner() {
     };
 
     const onScroll = () => {
-      const wasVisible = isDrawable();
-      scrollY = window.scrollY;
-      if (wasVisible || isDrawable()) wake();
+      // Sample scroll before drawing, not synchronously inside the scroll event.
+      scrollDirty = true;
+      wake();
     };
 
     const onVisibility = () => {

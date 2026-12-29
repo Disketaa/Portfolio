@@ -31,6 +31,7 @@ export function StaticDitherArt({
     const sampleCanvas = document.createElement('canvas'),
       sample = sampleCanvas.getContext('2d', { willReadFrequently: true });
     if (!context || !sample) return;
+    const localGrid = matchMedia('(max-width:680px)');
     const scanner = document.querySelector<HTMLCanvasElement>('[data-pixel-scanner] canvas');
     let source: HTMLImageElement | undefined,
       frame = 0,
@@ -43,7 +44,7 @@ export function StaticDitherArt({
       const bounds = box.getBoundingClientRect();
       if (!bounds.width || bounds.bottom <= 0 || bounds.top >= innerHeight) return;
       // Mobile browser chrome changes the viewport grid while scrolling. Keep art in its own cell grid.
-      const local = matchMedia('(max-width:680px)').matches;
+      const local = localGrid.matches;
       const grid = scannerRasterGrid(bounds, scanner, local);
       // On mobile, the host clips the last partial cell and owns its exact corner mask.
       box.classList.toggle('pixel-corner-mask-1', local);
@@ -81,7 +82,7 @@ export function StaticDitherArt({
     function schedule() {
       if (!disposed && !frame) frame = requestAnimationFrame(sync);
     }
-    const stopRaster = observeScannerRaster(box, scanner, schedule);
+    const stopRaster = observeScannerRaster(box, scanner, schedule, localGrid);
     const load = () => {
       void loadRasterImage(url)
         .then((img) => {

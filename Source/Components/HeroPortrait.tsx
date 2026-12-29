@@ -25,6 +25,7 @@ export function HeroPortrait() {
       raf = 0,
       painted = '';
     let stablePhase: number | undefined;
+    const localGrid = matchMedia('(max-width:680px)');
     const scanner = document.querySelector<HTMLCanvasElement>('[data-pixel-scanner] canvas');
     function sync() {
       raf = 0;
@@ -32,7 +33,7 @@ export function HeroPortrait() {
       const bounds = box.getBoundingClientRect();
       if (bounds.bottom <= 0 || bounds.top >= window.innerHeight || !bounds.width) return;
       // Mobile browser chrome changes the viewport grid while scrolling. Keep art in its own cell grid.
-      const grid = scannerRasterGrid(bounds, scanner, matchMedia('(max-width:680px)').matches);
+      const grid = scannerRasterGrid(bounds, scanner, localGrid.matches);
       const { width, height, stepX, stepY } = grid;
       const phase = (stablePhase ??= grid.phase);
       // Keep the Bayer pattern anchored to the portrait while the clip stays grid-aligned.
@@ -71,7 +72,7 @@ export function HeroPortrait() {
     function schedule() {
       if (!disposed && !raf) raf = requestAnimationFrame(sync);
     }
-    const stopRaster = observeScannerRaster(box, scanner, schedule);
+    const stopRaster = observeScannerRaster(box, scanner, schedule, localGrid);
     void loadRasterImage(atlas)
       .then((img) => {
         if (!disposed) {

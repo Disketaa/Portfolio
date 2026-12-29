@@ -99,7 +99,7 @@ export default function Bezdna({ project }: { project: Project }) {
         <div className="bz-copy">
           <header className="bz-brand">
             <h2>
-              <img src={logo} alt="" width="256" height="256" />
+              <img src={logo} alt="" width="256" height="256" loading="lazy" />
               {project.title}
             </h2>
             <PixelTagList items={copy.tags} />
