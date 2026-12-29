@@ -2,12 +2,15 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { ChangeEvent, CSSProperties } from 'react';
 import { SectionDivider } from '../Components/SectionDivider.tsx';
 import { PixelTagList } from '../Components/PixelTags.tsx';
+import { getTagToneStyle } from '../Components/TagTone.ts';
+import { DiveArrows } from './DiveArrows.tsx';
 import { getIconMaskStyle } from '../Components/IconAssets.ts';
 import { CasePlayer } from '../Components/CasePlayer.tsx';
 import { useFullBleedLayer } from '../Components/UseFullBleedLayer.ts';
 import { observeStepMotion } from '../Components/StepMotion.ts';
 import type { Project } from '../Content/Portfolio.ts';
 import { bezdna as copy } from '../Content/Bezdna.ts';
+import heart from '../Assets/Bezdna/Heart.svg';
 import logo from '../Assets/Bezdna/Logo.png';
 import './Bezdna.css';
 
@@ -61,11 +64,23 @@ export function BezdnaPanel() {
     const field = colorFields.find(({ key }) => key === name);
     if (field) update({ ...colors, [field.key]: value });
   }
+  function toggleBackground() {
+    update({ ...colors, paper: colors.paper === copy.lavender ? copy.background : copy.lavender });
+  }
   function resetColors() {
     update(defaults);
   }
   return (
     <div className="debug-playground-controls">
+      <label className="debug-playground-actions">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={colors.paper === copy.lavender}
+          onChange={toggleBackground}
+        />
+        Светлая лаванда
+      </label>
       {colorFields.map(({ key, label }) => (
         <label key={key} className="debug-playground-actions">
           <input
@@ -134,49 +149,74 @@ function CopyText({ text }: { text: readonly (string | { strong: string })[] }) 
   );
 }
 
-function useMotionAttribute(attribute: string) {
+function useDiveMotion() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
     return observeStepMotion(element, (_, running) => {
-      element.toggleAttribute(attribute, running);
+      element.toggleAttribute('data-running', running);
     });
-  }, [attribute]);
+  }, []);
   return ref;
 }
 
-function Engine() {
-  const boardRef = useMotionAttribute('data-wave-running');
+const bars = [3, 5, 9, 6, 3, 7, 11, 8, 4, 6, 3].map((height) => ({
+  height: String(height * 8) + '%',
+}));
+
+function Dive() {
+  const graph = useDiveMotion();
   return (
-    <div className="bz-engine">
-      <SectionDivider label="Путь сигнала" />
-      <div className="bz-engine-head">
-        <h3>{copy.engine}</h3>
-        <CopyText text={copy.note} />
+    <div className="bz-dive">
+      <SectionDivider label="Рекомендации" />
+      <div className="bz-dive-head">
+        <h3>Как работает Дайв</h3>
+        <CopyText text={copy.dive} />
       </div>
-      <div ref={boardRef} className="bz-board pixel-corner-mask-1">
-        <ol className="bz-flow">
-          {copy.stages.map(([title, main, sub], i) => (
-            <li key={title}>
-              <div className="bz-index mono">0{i + 1}</div>
-              <strong>{title}</strong>
-              <span>{main}</span>
-              <span>{sub}</span>
+      <div
+        className="bz-graph"
+        ref={graph}
+        role="group"
+        aria-label="От выбранного трека до следующего"
+      >
+        <DiveArrows />
+        <div className="bz-seed" data-step="seed">
+          <div className="bz-record" aria-hidden="true" />
+          <h4>Ваш трек</h4>
+        </div>
+        <ul className="bz-paths" aria-label="Где Дайв ищет музыку">
+          {copy.directions.map(({ title, icon, tone }) => (
+            <li
+              className="pixel-corner-mask-1"
+              key={title}
+              style={getTagToneStyle(tone)}
+              data-step="route"
+            >
+              <span className="pixel-icon" style={getIconMaskStyle(icon)} aria-hidden="true" />
+              {title}
             </li>
           ))}
-        </ol>
-        <div className="bz-branches">
-          {copy.branches.map(({ icon, route, title, text }) => (
-            <div key={title}>
-              <div className="bz-route">
-                <img src={icon} width="24" height="24" alt="" />
-                {route}
-              </div>
-              <h4>{title}</h4>
-              <CopyText text={text} />
-            </div>
-          ))}
+        </ul>
+        <div className="bz-filter pixel-corner-mask-1" data-step="filter">
+          <h4>
+            <span className="bz-funnel" aria-hidden="true" />
+            Отбор
+          </h4>
+          <p>{copy.selection}</p>
+        </div>
+        <div className="bz-queue pixel-corner-mask-1" data-step="queue">
+          <div className="bz-bars" aria-hidden="true">
+            {bars.map((style, i) => (
+              <i key={i} style={style} />
+            ))}
+          </div>
+          <h4>Следующий трек</h4>
+          <span className="mono">В очереди</span>
+        </div>
+        <div className="bz-feedback" data-step="feedback">
+          <img src={heart} alt="" width="20" height="20" />
+          {copy.feedback}
         </div>
       </div>
     </div>
@@ -204,7 +244,6 @@ export default function Bezdna({ project }: { project: Project }) {
     [download, repo],
   );
   const background = useFullBleedLayer(project.id);
-  const leadRef = useMotionAttribute('data-glow-running');
   const luminance = relativeLuminance(paper);
   const darkAccent = relativeLuminance(accent) < 0.3;
   const chapterStyle = useMemo(
@@ -235,7 +274,7 @@ export default function Bezdna({ project }: { project: Project }) {
             </h2>
             <PixelTagList items={copy.tags} />
           </header>
-          <div ref={leadRef} className="bz-lead">
+          <div className="bz-lead">
             <h3>
               <span aria-hidden="true" className="bz-lead-marker">
                 <span>{copy.lead}</span>
@@ -244,7 +283,7 @@ export default function Bezdna({ project }: { project: Project }) {
                 <span>{copy.lead}</span>
               </span>
             </h3>
-            <CopyText text={copy.intro} />
+            <p>{copy.intro}</p>
             <SectionDivider />
             <div className="bz-links">
               {copy.links.map(({ label, href, icon, colorKey }) => (
@@ -264,7 +303,7 @@ export default function Bezdna({ project }: { project: Project }) {
           </div>
         </div>
         <Media />
-        <Engine />
+        <Dive />
       </div>
     </section>
   );
