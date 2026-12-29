@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useFullBleedLayer } from '../UseFullBleedLayer.ts';
+import { Fragment, useEffect, useId, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { Trailer } from './Trailer.tsx';
 import { observeUnorthodoxSway } from './Sway.ts';
@@ -132,28 +133,13 @@ export function UnorthodoxLogo() {
   return <span className="uq-header-logo" ref={logo} style={logoStyle} aria-hidden="true" />;
 }
 
+const bottomCorners = { '--pixel-corner-top-scale': '0' } as CSSProperties;
 export function UnorthodoxCase() {
-  const paper = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const layer = paper.current;
-    const chapter = layer?.parentElement;
-    if (!layer || !chapter) return;
-    function fitPaper() {
-      if (!layer || !chapter) return;
-      const left = chapter.getBoundingClientRect().left + chapter.clientLeft;
-      layer.style.left = String(-left) + 'px';
-      layer.style.width = String(document.documentElement.clientWidth) + 'px';
-    }
-    fitPaper();
-    window.addEventListener('resize', fitPaper, { passive: true });
-    return () => {
-      window.removeEventListener('resize', fitPaper);
-    };
-  }, []);
+  const paper = useFullBleedLayer();
   return (
     <>
       <div aria-hidden="true" ref={paper} className="uq-paper">
-        <div className="uq-paper-surface pixel-corner-mask-1" />
+        <div className="uq-paper-surface pixel-corner-mask-1" style={bottomCorners} />
       </div>
       <article className="uq-case" aria-label="Кейс Unorthodox">
         <div className="uq-spread">

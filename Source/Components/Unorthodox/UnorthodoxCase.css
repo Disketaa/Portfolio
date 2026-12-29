@@ -20,16 +20,6 @@
   color: var(--color-foreground);
 }
 
-/* The paper layer paints over the chapter border; repeat its rail above the paper. */
-.uq-static::after {
-  content: '';
-  position: absolute;
-  inset-block: var(--spacing-2) 0;
-  inset-inline-start: calc(-1 * var(--layout-border-hairline));
-  border-inline-start: var(--layout-section-divider);
-  pointer-events: none;
-}
-
 .uq-paper {
   position: absolute;
   inset-block: calc(-1 * var(--spacing-module));
@@ -170,6 +160,9 @@
   .uq-static {
     padding-inline-start: 0;
     border-inline-start: 0;
+  }
+  .uq-static > .section-divider {
+    margin-inline: 0;
   }
   .uq-static::before,
   .uq-static::after {

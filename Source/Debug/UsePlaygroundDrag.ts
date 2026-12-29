@@ -34,8 +34,10 @@ export function usePlaygroundDrag() {
   const panel = useRef<HTMLElement>(null);
   const position = useRef<Position | undefined>(undefined);
   const gesture = useRef<
-    { pointerId: number; startX: number; startY: number; origin: Position } | undefined
+    | { pointerId: number; startX: number; startY: number; origin: Position; moved: boolean }
+    | undefined
   >(undefined);
+  const suppressClick = useRef(false);
   const dimensions = useRef({ width: 0, height: 0 });
   function measure() {
     const rect = panel.current?.getBoundingClientRect();
@@ -84,41 +86,59 @@ export function usePlaygroundDrag() {
       window.removeEventListener('resize', reconcile);
     };
   }, []);
-  function start(event: PointerEvent<HTMLSpanElement>) {
+  function start(event: PointerEvent<HTMLElement>) {
     if (event.button !== 0 || !event.isPrimary) return;
     const element = panel.current;
     if (!element) return;
     const rect = element.getBoundingClientRect();
-    element.setAttribute('data-floating', '');
-    measure();
-    place({ x: rect.left, y: rect.top });
+    suppressClick.current = false;
     gesture.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      origin: position.current ?? { x: rect.left, y: rect.top },
+      origin: { x: rect.left, y: rect.top },
+      moved: false,
     };
-    element.setAttribute('data-dragging', '');
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.preventDefault();
+    if (!(event.currentTarget instanceof HTMLButtonElement)) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    }
   }
-  function move(event: PointerEvent<HTMLSpanElement>) {
+  function move(event: PointerEvent<HTMLElement>) {
     const drag = gesture.current;
-    if (drag?.pointerId !== event.pointerId) return;
-    place({
-      x: drag.origin.x + event.clientX - drag.startX,
-      y: drag.origin.y + event.clientY - drag.startY,
-    });
+    const element = panel.current;
+    if (drag?.pointerId !== event.pointerId || !element) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < 4) return;
+      drag.moved = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      element.setAttribute('data-floating', '');
+      element.setAttribute('data-dragging', '');
+      measure();
+    }
+    place({ x: drag.origin.x + dx, y: drag.origin.y + dy });
   }
-  function end(event: PointerEvent<HTMLSpanElement>) {
-    if (gesture.current?.pointerId !== event.pointerId) return;
+  function end(event: PointerEvent<HTMLElement>) {
+    const drag = gesture.current;
+    if (drag?.pointerId !== event.pointerId) return false;
     gesture.current = undefined;
     panel.current?.removeAttribute('data-dragging');
-    savePosition(position.current);
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
+    suppressClick.current =
+      event.currentTarget instanceof HTMLButtonElement &&
+      (drag.moved || event.pointerType === 'touch');
+    if (drag.moved) savePosition(position.current);
+    if (drag.moved && event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId);
+    return !drag.moved;
   }
-  function keyboard(event: KeyboardEvent<HTMLSpanElement>) {
+  function consumeDragClick() {
+    const suppressed = suppressClick.current;
+    suppressClick.current = false;
+    return suppressed;
+  }
+  function keyboard(event: KeyboardEvent<HTMLElement>) {
     if (event.key === 'Home' || event.key === 'Escape') {
       event.preventDefault();
       reset();
@@ -139,5 +159,5 @@ export function usePlaygroundDrag() {
     place({ x: rect.left + delta[0], y: rect.top + delta[1] });
     savePosition(position.current);
   }
-  return { panel, start, move, end, reset, keyboard };
+  return { panel, start, move, end, reset, keyboard, consumeDragClick };
 }

@@ -2,6 +2,7 @@ import '../Styles/ScrollTimeline.css';
 import { pixelBlockToken } from './PixelCornerGeometry.ts';
 
 import { getIconUrl } from './IconAssets.ts';
+import { findVisibleSection } from './ScrollTimelinePosition.ts';
 
 type Entry = {
   element: HTMLElement;
@@ -12,6 +13,8 @@ type Entry = {
   content: HTMLSpanElement;
   text: HTMLSpanElement;
   start: number;
+  top: number;
+  bottom: number;
 };
 
 function discover(main: HTMLElement) {
@@ -62,19 +65,9 @@ function createEntry(item: ReturnType<typeof discover>[number]): Entry {
     content,
     text,
     start: 0,
+    top: 0,
+    bottom: 0,
   };
-}
-
-function findActive(entries: readonly Entry[], position: number) {
-  let low = 0;
-  let high = entries.length;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    const entry = entries[mid];
-    if (entry && entry.start <= position) low = mid + 1;
-    else high = mid;
-  }
-  return Math.max(0, low - 1);
 }
 
 export function attachScrollTimeline(nav: HTMLElement): () => void {
@@ -96,6 +89,7 @@ export function attachScrollTimeline(nav: HTMLElement): () => void {
   let structureDirty = true;
   let layoutDirty = true;
   let maxScroll = 0;
+  let viewportHeight = 0;
   let disposed = false;
 
   function schedule() {
@@ -195,12 +189,15 @@ export function attachScrollTimeline(nav: HTMLElement): () => void {
   function measure() {
     fitLabels();
     const height = page.scrollHeight;
-    maxScroll = Math.max(0, height - page.clientHeight);
+    viewportHeight = page.clientHeight;
+    maxScroll = Math.max(0, height - viewportHeight);
     const padding = Number.parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;
     const y = window.scrollY;
     entries.forEach((entry, index) => {
-      const top = index === 0 ? 0 : entry.element.getBoundingClientRect().top + y;
-      entry.start = Math.max(0, Math.min(maxScroll, top - padding));
+      const rect = entry.element.getBoundingClientRect();
+      entry.top = rect.top + y;
+      entry.bottom = rect.bottom + y;
+      entry.start = Math.max(0, Math.min(maxScroll, (index === 0 ? 0 : entry.top) - padding));
     });
   }
 
@@ -312,18 +309,14 @@ export function attachScrollTimeline(nav: HTMLElement): () => void {
       const index = entries.findIndex((entry) => entry.id === pendingId);
       const target = entries[index];
       if (target) {
+        if (Math.abs(position - target.start) <= 1) settledPosition = position;
         setActive(index);
         return;
       }
       pendingId = null;
       settledPosition = null;
     }
-    // Native hash scrolling snaps fractional targets to the nearest pixel.
-    const next =
-      position >= maxScroll && maxScroll > 0
-        ? entries.length - 1
-        : findActive(entries, position + 0.5);
-    setActive(next);
+    setActive(findVisibleSection(entries, position, viewportHeight, maxScroll));
   }
   function update() {
     raf = 0;

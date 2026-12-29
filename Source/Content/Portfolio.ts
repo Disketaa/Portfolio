@@ -44,7 +44,7 @@ export const Projects: readonly Project[] = [
       tags: ['Desktop', 'Music'],
       createdAt: '2026-11-26', // Git root commit f7297d30d5ab1f1dedc8cb6e70d70afbea4365b7.
     },
-    category: 'МУЗЫКАЛЬНЫЙ ПОИСК',
+    category: 'Музыкальный плеер',
     variant: 'reversed',
     blocks: [
       {

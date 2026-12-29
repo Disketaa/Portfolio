@@ -1,5 +1,7 @@
+import { BezdnaPanel } from './Bezdna.tsx';
 import { useState } from 'react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, MouseEvent, PointerEvent } from 'react';
+import { getIconMaskStyle } from '../Components/IconAssets.ts';
 import { families, weights } from './Fonts.ts';
 import { colorTokens } from './ColorTokens.ts';
 import type { ColorToken } from './ColorTokens.ts';
@@ -284,6 +286,7 @@ function Colors() {
 }
 
 const designTools = [
+  { id: 'bezdna', label: 'Bezdna', Component: BezdnaPanel },
   { id: 'typography', label: 'Typography', Component: Typography },
   { id: 'colors', label: 'Colors', Component: Colors },
   { id: 'pixel-scanner', label: 'Pixel Scanner', Component: PixelScannerPanel },
@@ -296,11 +299,20 @@ export function Playground() {
   const drag = usePlaygroundDrag();
   useParticleRaysDebug();
   const [expanded, setExpanded] = useState(false);
-  const [toolId, setToolId] = useState('typography');
+  const [toolId, setToolId] = useState(location.hash === '#bezdna' ? 'bezdna' : 'typography');
   const activeTool = designTools.find((tool) => tool.id === toolId);
 
-  function toggle() {
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
+    if (event.detail !== 0 && drag.consumeDragClick()) return;
     setExpanded((open) => !open);
+  }
+
+  function startButton(event: PointerEvent<HTMLButtonElement>) {
+    if (expanded) drag.consumeDragClick();
+    else drag.start(event);
+  }
+  function endButton(event: PointerEvent<HTMLButtonElement>) {
+    if (!expanded && drag.end(event) && event.pointerType === 'touch') setExpanded(true);
   }
 
   function changeTool(event: ChangeEvent<HTMLSelectElement>) {
@@ -308,38 +320,59 @@ export function Playground() {
   }
 
   return (
-    <aside ref={drag.panel} className="debug-playground" aria-label="Design Playground">
+    <aside
+      ref={drag.panel}
+      className="debug-playground"
+      data-collapsed={!expanded || undefined}
+      aria-label="Design Playground"
+    >
       <header className="debug-playground-header">
-        <span
-          className="debug-playground-drag"
-          role="button"
-          tabIndex={0}
-          title="Drag or double-click to reset position"
-          aria-label="Move Design Playground"
-          onPointerDown={drag.start}
-          onPointerMove={drag.move}
-          onPointerUp={drag.end}
-          onPointerCancel={drag.end}
-          onLostPointerCapture={drag.end}
-          onDoubleClick={drag.reset}
-          onKeyDown={drag.keyboard}
-        >
-          Design Playground / DEV ⠿
-        </span>
-        <select aria-label="Design tool" value={toolId} onChange={changeTool}>
-          {designTools.map((tool) => (
-            <option key={tool.id} value={tool.id}>
-              {tool.label}
-            </option>
-          ))}
-        </select>
+        {expanded && (
+          <>
+            <span
+              className="debug-playground-drag"
+              role="button"
+              tabIndex={0}
+              title="Drag or double-click to reset position"
+              aria-label="Move Design Playground"
+              onPointerDown={drag.start}
+              onPointerMove={drag.move}
+              onPointerUp={drag.end}
+              onPointerCancel={drag.end}
+              onLostPointerCapture={drag.end}
+              onDoubleClick={drag.reset}
+              onKeyDown={drag.keyboard}
+            >
+              Design Playground / DEV ⠿
+            </span>
+            <select aria-label="Design tool" value={toolId} onChange={changeTool}>
+              {designTools.map((tool) => (
+                <option key={tool.id} value={tool.id}>
+                  {tool.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <button
           type="button"
           onClick={toggle}
+          onPointerDown={startButton}
+          onPointerMove={expanded ? undefined : drag.move}
+          onPointerUp={endButton}
+          onPointerCancel={expanded ? undefined : drag.end}
+          onLostPointerCapture={expanded ? undefined : drag.end}
+          onKeyDown={expanded ? undefined : drag.keyboard}
           aria-expanded={expanded}
+          aria-label={expanded ? 'Collapse' : 'Expand'}
+          title={expanded ? 'Collapse Debug' : 'Expand Debug'}
           aria-controls="debug-playground-panel"
         >
-          {expanded ? 'Collapse' : 'Expand'}
+          {expanded ? (
+            'Collapse'
+          ) : (
+            <span className="pixel-icon" style={getIconMaskStyle('Tool')} aria-hidden="true" />
+          )}
         </button>
       </header>
       <div id="debug-playground-panel" className="debug-playground-panel" hidden={!expanded}>

@@ -24,6 +24,42 @@
   margin: 0;
 }
 
+.debug-playground[data-collapsed] {
+  width: var(--spacing-12);
+  height: var(--spacing-12);
+  margin: 0;
+  border: 0;
+}
+.debug-playground[data-collapsed]:not([data-floating]) {
+  inset-inline: auto var(--spacing-2);
+}
+
+@media (min-width: 1000px) {
+  .debug-playground[data-collapsed]:not([data-floating]) {
+    inset-inline-end: var(--spacing-12);
+  }
+}
+
+.debug-playground[data-collapsed] .debug-playground-header {
+  height: 100%;
+  padding: 0;
+  border: 0;
+}
+.debug-playground[data-collapsed] button {
+  width: 100%;
+  height: 100%;
+  color: var(--color-accent);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: move;
+}
+.debug-playground[data-collapsed] button .pixel-icon {
+  width: var(--text-caption-size);
+  height: var(--text-caption-size);
+  pointer-events: none;
+}
+
 .debug-playground-drag {
   cursor: grab;
   touch-action: none;

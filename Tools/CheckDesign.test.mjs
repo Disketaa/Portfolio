@@ -6,6 +6,7 @@ import {
   records,
   designViolations,
   styleFingerprint,
+  previewLiteralRecords,
 } from './CheckDesign.mjs';
 test('approved tokens pass', () =>
   assert.deepEqual(
@@ -274,4 +275,20 @@ test('frozen production design rejects value changes while leaving dev preview i
     styleFingerprint({ ...styles, [layout]: '/* documentation */\n' + styles[layout] }),
     registry.$frozenStyleFingerprint,
   );
+});
+
+test('temporary Bezdna preview literals are exact and cannot authorize production changes', () => {
+  const preview = 'Source/Debug/Bezdna.css';
+  const faces = `
+    @font-face {font-family: Geologica; src: url('../Assets/Bezdna/Geologica.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap;}
+    @font-face {font-family: 'Golos Text'; src: url('../Assets/Bezdna/GolosText.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap;}
+  `;
+  const css = faces + '.bz{color:#cebafa;font-size:23px}';
+  const allowed = previewLiteralRecords(css, preview);
+  assert.equal(allowed.length, 2);
+  assert.deepEqual(violations(css, preview, allowed), []);
+  assert.ok(violations(css.replace('#cebafa', '#ff392d'), preview, allowed).length);
+  assert.ok(violations(css.replace('.bz{', '.other{'), preview, allowed).length);
+  assert.ok(violations(css, 'Source/Styles/Example.css', allowed).length);
+  assert.ok(violations(css.replace('400 900', '400'), preview, allowed).length);
 });

@@ -34,9 +34,9 @@ export function ProfileSection() {
       <SectionDivider label={profileLabel} />
       <div className="profile-title section-heading section-heading-row">
         <h2 id="profile-title" className="section-title" data-shelves-reveal="">
-          Не в один
+          <HeadingText>Всё это —</HeadingText>
           <br />
-          <HeadingText>промпт.</HeadingText>
+          <HeadingText>не в один промпт.</HeadingText>
         </h2>
         <span className="mono">Рабочий метод / 01-04</span>
       </div>

@@ -3,12 +3,14 @@
 .pixel-corner[data-effective-radius='1'] > .pixel-corner-outer > .pixel-corner-surface,
 .pixel-corner-mask-1 {
   clip-path: polygon(
-    0 var(--pixel-corner-block),
-    var(--pixel-corner-block) var(--pixel-corner-block),
-    var(--pixel-corner-block) 0,
-    calc(100% - var(--pixel-corner-block-right)) 0,
-    calc(100% - var(--pixel-corner-block-right)) var(--pixel-corner-block-right),
-    100% var(--pixel-corner-block-right),
+    0 calc(var(--pixel-corner-block) * var(--pixel-corner-top-scale)),
+    calc(var(--pixel-corner-block) * var(--pixel-corner-top-scale))
+      calc(var(--pixel-corner-block) * var(--pixel-corner-top-scale)),
+    calc(var(--pixel-corner-block) * var(--pixel-corner-top-scale)) 0,
+    calc(100% - calc(var(--pixel-corner-block-right) * var(--pixel-corner-top-scale))) 0,
+    calc(100% - calc(var(--pixel-corner-block-right) * var(--pixel-corner-top-scale)))
+      calc(var(--pixel-corner-block-right) * var(--pixel-corner-top-scale)),
+    100% calc(var(--pixel-corner-block-right) * var(--pixel-corner-top-scale)),
     100% calc(100% - var(--pixel-corner-block-right)),
     calc(100% - var(--pixel-corner-block-right)) calc(100% - var(--pixel-corner-block-right)),
     calc(100% - var(--pixel-corner-block-right)) 100%,

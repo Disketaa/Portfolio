@@ -288,6 +288,7 @@
   /* Pixel corner geometry: reusable opt-in shape dimensions */
   --pixel-corner-block: var(--spacing-unit);
   --pixel-corner-block-right: var(--pixel-corner-block);
+  --pixel-corner-top-scale: var(--primitive-number-1);
   --pixel-corner-cut-none: var(--primitive-px-0);
   --pixel-corner-border-none: var(--primitive-number-0);
   --pixel-corner-border: var(--pixel-corner-border-none);

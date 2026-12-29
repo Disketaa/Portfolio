@@ -28,11 +28,16 @@ const propertyKey = (decl) => context(decl) + ' | ' + decl.prop;
 // approved local assets and their descriptors may bypass typography literal rules.
 const fontSheet = 'Source/Styles/Fonts.css';
 const unorthodoxSheet = 'Source/Components/Unorthodox/UnorthodoxCase.css';
+const bezdnaPreviewSheet = 'Source/Debug/Bezdna.css';
 const approvedFaces = {
   [fontSheet]: [
     ['Tinylorder', '400', '../Assets/Fonts/Prepared/Tinylorder.woff2', 'woff2', 'block'],
     ['Onest', '100 900', '../Assets/Fonts/Prepared/Onest.woff2', 'woff2', 'block'],
     ['Great Vibes', '400', '../Assets/Fonts/Prepared/GreatVibes.woff2', 'woff2', 'swap'],
+  ],
+  [bezdnaPreviewSheet]: [
+    ['Geologica', '100 900', '../Assets/Bezdna/Geologica.woff2', 'woff2', 'swap'],
+    ['Golos Text', '400 900', '../Assets/Bezdna/GolosText.woff2', 'woff2', 'swap'],
   ],
   [unorthodoxSheet]: [
     ['BlobSpongey', '400', '../../Assets/Unorthodox/BlobSpongey.ttf', 'truetype', 'swap'],
@@ -65,11 +70,12 @@ function faceIdentity(rule, source) {
   )?.[2];
 }
 
-export function violations(css, source) {
+export function violations(css, source, previewValues = [], collectPreviewValues) {
   const problems = [];
   const ast = postcss.parse(css, { from: source });
   const accepted = new Set();
   const identities = new Set();
+  const allowedPreviewValues = new Set(previewValues);
   const path = source.replaceAll('\\', '/');
   ast.walkAtRules('font-face', (rule) => {
     const identity = faceIdentity(rule, path);
@@ -84,6 +90,7 @@ export function violations(css, source) {
   if (tokenSheet(source)) return problems;
   ast.walkDecls((decl) => {
     if (accepted.has(decl.parent)) return;
+    const before = problems.length;
     const raw = withoutVars(decl.value);
     if (decl.prop.startsWith('--')) problems.push('Define custom properties in Tokens.css');
     if (
@@ -133,8 +140,19 @@ export function violations(css, source) {
       )
     )
       problems.push('Use a typography token');
+    if (path === bezdnaPreviewSheet && problems.length > before) {
+      const record = propertyKey(decl) + ' | ' + decl.value.trim().replace(/\s+/g, ' ');
+      collectPreviewValues?.add(record);
+      if (allowedPreviewValues.has(record)) problems.splice(before);
+    }
   });
   return problems;
+}
+
+export function previewLiteralRecords(css, source) {
+  const found = new Set();
+  violations(css, source, [], found);
+  return [...found].sort();
 }
 
 export function records(css, source) {
@@ -260,7 +278,11 @@ export function designViolations(styles, sources, registry) {
   };
 
   for (const [path, css] of Object.entries(styles)) {
-    problems.push(...violations(css, path).map((problem) => path + ': ' + problem));
+    problems.push(
+      ...violations(css, path, registry.$previewLiterals?.[path]).map(
+        (problem) => path + ': ' + problem,
+      ),
+    );
     problems.push(
       ...registryViolations(css, path, registry[path] ?? []).map((p) => path + ': ' + p),
     );
