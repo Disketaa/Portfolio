@@ -36,12 +36,12 @@ export const unorthodox = {
       ],
     },
     implementation: {
-      title: 'Реализация',
+      title: 'Код',
       tag: { label: '352 КОММИТА', icon: 'Code' },
       tone: 'teal',
       text: [
-        'После проблем с WebRTC перешёл на ',
-        { strong: 'собственный WebSocket-релей' },
+        'Заменил WebRTC с TURN на ',
+        { strong: 'собственный WebSocket-релей, развёрнутый на VPS' },
         '.',
         { break: true },
         { strong: 'Двухчасовая игра с друзьями прошла без сбоев' },

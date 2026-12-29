@@ -55,7 +55,7 @@ function Example() {
   }, []);
   return (
     <div className="uq-example" ref={root}>
-      <p className="label uq-kicker pixel-text">Пример раунда</p>
+      <p className="label uq-kicker">Пример раунда</p>
       <h4>{unorthodox.round.question}</h4>
       <div className="uq-answers" style={answerPalette}>
         {examples.map(({ word, note, repeated, image }) => (
@@ -67,7 +67,7 @@ function Example() {
               ) : (
                 <img src={image} alt="" width="96" height="96" />
               )}
-              <small className="mono pixel-text">{note}</small>
+              <small className="mono">{note}</small>
             </div>
           </div>
         ))}

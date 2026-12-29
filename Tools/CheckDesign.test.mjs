@@ -217,8 +217,9 @@ test('approved @font-face descriptors remain exact and local', () => {
       src: url('../../Assets/Unorthodox/ShantellSans.woff2') format('woff2'); font-display: swap;}
     .uq-static > .name, .uq-creation-card h4, .uq-bubble {
       font-family: 'BlobSpongey', var(--text-heading-family);}
-    .uq-creation-card > p {font-family: 'Shantell Sans', var(--text-heading-family); font-weight: 500; font-size: calc(var(--spacing-4) * 1.125);}
-    .uq-creation-card > p strong {font-weight: 700;}
+    .uq-column > .hero-study-copy, .uq-case .uq-kicker, .uq-author small, .uq-creation-card > p {font-family: 'Shantell Sans', var(--text-heading-family); font-weight: 500;}
+    .uq-creation-card > p {font-size: calc(var(--spacing-4) * 1.125);}
+    .uq-creation-card > p strong, .uq-column > .hero-study-copy {font-weight: 700;}
   `;
   assert.deepEqual(violations(debugCss, debugSheet), []);
   assert.ok(violations(debugCss.replace('1.125', '1.25'), debugSheet).length);

@@ -129,11 +129,15 @@ export function violations(css, source, previewValues = [], collectPreviewValues
         ((decl.prop === 'font-family' &&
           ((context(decl) === '.uq-static > .name, .uq-creation-card h4, .uq-bubble' &&
             decl.value === "'BlobSpongey', var(--text-heading-family)") ||
-            (context(decl) === '.uq-creation-card > p' &&
+            (context(decl) ===
+              '.uq-column > .hero-study-copy, .uq-case .uq-kicker, .uq-author small, .uq-creation-card > p' &&
               decl.value === "'Shantell Sans', var(--text-heading-family)"))) ||
           (decl.prop === 'font-weight' &&
-            ((context(decl) === '.uq-creation-card > p' && decl.value === '500') ||
-              (context(decl) === '.uq-creation-card > p strong' && decl.value === '700'))) ||
+            ((context(decl) ===
+              '.uq-column > .hero-study-copy, .uq-case .uq-kicker, .uq-author small, .uq-creation-card > p' &&
+              decl.value === '500') ||
+              (context(decl) === '.uq-creation-card > p strong, .uq-column > .hero-study-copy' &&
+                decl.value === '700'))) ||
           (decl.prop === 'font-size' &&
             context(decl) === '.uq-creation-card > p' &&
             decl.value === 'calc(var(--spacing-4) * 1.125)'))

@@ -73,44 +73,6 @@
   color: var(--color-muted);
   flex: none;
 }
-.profile-gallery-card[data-drift-art] {
-  grid-column: span 2;
-}
-.profile-gallery-art {
-  position: absolute;
-  inset-inline-start: round(
-    down,
-    calc((100% - var(--layout-gallery-art-width)) / 2),
-    var(--spacing-unit)
-  );
-  inset-block-start: round(
-    down,
-    calc((100% - var(--layout-gallery-art-height)) / 2),
-    var(--spacing-unit)
-  );
-  width: var(--layout-gallery-art-width);
-  height: var(--layout-gallery-art-height);
-  background-size: calc(var(--layout-gallery-art-width) * 2)
-    calc(var(--layout-gallery-art-height) * 2);
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-.profile-gallery-art[data-drift-atlas='vase'] {
-  background-size: var(--layout-gallery-art-width) calc(var(--layout-gallery-art-height) * 4);
-}
-.profile-gallery-card[data-drift-art]::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--color-accent);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--motion-duration-fast);
-}
-.profile-gallery-card[data-drift-art]:hover::after {
-  opacity: 1;
-}
 .profile-gallery-tag {
   flex: none;
   max-width: 100%;
@@ -143,7 +105,7 @@
 .profile-gallery-card:hover .heading-punctuation {
   color: inherit;
 }
-.profile-gallery-card:not([data-drift-art]):hover {
+.profile-gallery-card:hover {
   background-color: var(--color-accent);
 }
 .profile-gallery-static {

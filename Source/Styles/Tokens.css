@@ -166,8 +166,6 @@
   --primitive-px-264: 264px;
   --primitive-px-280: 280px;
   --primitive-px-300: 300px;
-  --primitive-px-304: 304px;
-  --primitive-px-752: 752px;
   --primitive-px-800: 800px;
   --primitive-vw-34: 34vw;
   --primitive-number-8: 8;
@@ -271,16 +269,8 @@
   );
   --layout-gallery-perspective: var(--primitive-px-800);
   --layout-gallery-roll: var(--primitive-angle-10deg);
-  --layout-gallery-art-width: var(--primitive-px-752);
-  --layout-gallery-art-height: var(--primitive-px-304);
   --layout-gallery-icon-size: calc(var(--text-caption-size) * var(--primitive-line-1-5));
   --layout-gallery-padding: var(--spacing-4);
-  --layout-gallery-period: calc(
-    (var(--layout-gallery-tile-height) + var(--spacing-2)) * var(--layout-gallery-row-count)
-  );
-  --motion-gallery-duration: calc(
-    var(--layout-gallery-period) / var(--primitive-px-10) * var(--primitive-duration-1000ms)
-  );
   --text-gallery-card-size: var(--layout-gallery-icon-size);
   --text-gallery-card-line-height: var(--primitive-line-1-1);
   --text-gallery-meta-line-height: var(--text-label-line-height);
@@ -466,6 +456,16 @@
     --layout-rail: var(--spacing-5);
     --layout-edge: var(--spacing-4);
   }
+}
+
+/* Resolve the period on the wall host, where the generated row count is defined. */
+.profile-gallery-window {
+  --layout-gallery-period: calc(
+    (var(--layout-gallery-tile-height) + var(--spacing-2)) * var(--layout-gallery-row-count)
+  );
+  --motion-gallery-duration: calc(
+    var(--layout-gallery-period) / var(--primitive-px-10) * var(--primitive-duration-1000ms)
+  );
 }
 
 /* Owner-approved alternate type mode; never persisted. */

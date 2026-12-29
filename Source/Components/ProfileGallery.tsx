@@ -5,8 +5,6 @@ import { observeGalleryDrag } from './ProfileGalleryDrag.ts';
 import { getIconMaskStyle } from './IconAssets.ts';
 import { PixelTagList } from './PixelTags.tsx';
 import { hoverBlurEvents } from './HoverMotion.ts';
-import waveAtlas from '../Assets/DriftWaveAtlas.png';
-import vaseAtlas from '../Assets/DriftVaseAtlas.png';
 import { ProfileServices } from '../Content/Portfolio.ts';
 import { SectionDivider } from './SectionDivider.tsx';
 
@@ -15,22 +13,6 @@ import { ProfileGalleryLayout } from './ProfileGalleryLayout.ts';
 type Service = (typeof ProfileServices)[number];
 const { cards, rowCount } = ProfileGalleryLayout;
 const galleryStyle = { '--layout-gallery-row-count': rowCount } as CSSProperties;
-const artStyles = new Map(
-  cards.flatMap(({ tile }) =>
-    tile.kind === 'art'
-      ? [
-          [
-            tile,
-            {
-              backgroundImage: 'url(' + (tile.atlas === 'wave' ? waveAtlas : vaseAtlas) + ')',
-              backgroundPosition: tile.position,
-            },
-          ] as const,
-        ]
-      : [],
-  ),
-);
-
 function ServiceContent({ service }: { service: Service }) {
   const icon = getIconMaskStyle(service.icon);
   return (
@@ -116,27 +98,15 @@ export function ProfileGallery() {
               <div className="profile-gallery-track">
                 {[0, 1].map((period) => (
                   <div className="profile-gallery-group" key={period}>
-                    {cards.map(({ tile, row, column }, index) => (
+                    {cards.map(({ service, row, column }, index) => (
                       <div
                         className="profile-gallery-card pixel-corner-mask-1 motion-color"
                         key={index}
-                        data-drift-surface={
-                          tile.kind === 'service' && (row + column) % 2 ? 'media' : undefined
-                        }
-                        data-drift-art={tile.kind === 'art' || undefined}
+                        data-drift-surface={(row + column) % 2 ? 'media' : undefined}
                         data-drift-row={row % 3}
-                        {...(tile.kind === 'service' ? hoverBlurEvents : {})}
+                        {...hoverBlurEvents}
                       >
-                        {tile.kind === 'service' ? (
-                          <ServiceContent service={tile.service} />
-                        ) : (
-                          <span
-                            className="profile-gallery-art"
-                            data-drift-atlas={tile.atlas}
-                            aria-hidden="true"
-                            style={artStyles.get(tile)}
-                          />
-                        )}
+                        <ServiceContent service={service} />
                       </div>
                     ))}
                   </div>
