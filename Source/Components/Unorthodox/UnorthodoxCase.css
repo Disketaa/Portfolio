@@ -75,7 +75,7 @@
 }
 .uq-column {
   display: grid;
-  gap: var(--spacing-12);
+  gap: var(--spacing-4);
 }
 
 @media (min-width: 881px) {
@@ -84,7 +84,7 @@
   }
   .uq-column {
     align-self: stretch;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
   }
   .uq-column > .uq-example {
     align-self: end;
@@ -93,6 +93,20 @@
 
 .uq-column > .hero-study-copy {
   grid-area: auto;
+}
+.uq-launch {
+  justify-self: start;
+  min-height: var(--spacing-11);
+  gap: var(--spacing-2);
+  padding-inline: var(--spacing-module);
+  background: var(--color-accent);
+  color: var(--color-background);
+  font: var(--font-body);
+  text-decoration: none;
+}
+.uq-launch:is(:hover, :focus-visible) {
+  background: var(--color-background);
+  color: var(--color-accent);
 }
 .uq-intro-emphasis {
   color: var(--color-accent);
@@ -106,6 +120,7 @@
 }
 .uq-example {
   display: grid;
+  margin-top: var(--spacing-4);
   gap: var(--spacing-2);
   border-top: var(--layout-section-divider);
   padding-top: var(--spacing-5);
@@ -329,8 +344,8 @@
   .uq-bubble {
     font-size: var(--text-heading-compact-size);
   }
-  .uq-column {
-    gap: var(--spacing-module);
+  .uq-launch {
+    justify-self: stretch;
   }
   .uq-author {
     padding-left: 0;

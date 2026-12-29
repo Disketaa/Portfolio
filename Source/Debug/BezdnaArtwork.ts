@@ -15,7 +15,7 @@ const orbs = [
   [50, 48, 54],
 ] as const;
 
-export type CoverTheme = { accent: string; wash: string };
+export type CoverTheme = { title: string; image: string; accent: string; wash: string };
 export type CoverProps = { onCover: (theme: CoverTheme) => void };
 
 export function backdrop(colors: RGB[], stretch = false) {

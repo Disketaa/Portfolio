@@ -3,10 +3,10 @@ import { Fragment, useEffect, useId, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { Trailer } from './Trailer.tsx';
 import { observeUnorthodoxSway } from './Sway.ts';
-import { PixelTagList } from '../PixelTags.tsx';
+import { PixelTagIcon, PixelTagList } from '../PixelTags.tsx';
 import { getTagToneStyle } from '../TagTone.ts';
 import { unorthodox } from '../../Content/Unorthodox.ts';
-import { logoStyle, introStyle, answerPalette, creationTints } from './Palette.ts';
+import { logoStyle, introStyle, answerPalette, creationTints, playerPalette } from './Palette.ts';
 import star from '../../Assets/Unorthodox/Star.svg';
 import ghost from '../../Assets/Unorthodox/Ghost.svg';
 import heart from '../../Assets/Unorthodox/Heart.svg';
@@ -155,6 +155,16 @@ export function UnorthodoxCase() {
                 ),
               )}
             </p>
+            <a
+              className="uq-launch pixel-plate pixel-corner-mask-1 motion-color"
+              href={unorthodox.playUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={playerPalette}
+            >
+              <PixelTagIcon icon="Gamepad" />
+              Играть
+            </a>
             <Example />
           </div>
           <Trailer />

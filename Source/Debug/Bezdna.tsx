@@ -161,8 +161,14 @@ function Media({ onCover }: CoverProps) {
 function CopyText({ text }: { text: readonly (string | { strong: string })[] }) {
   return (
     <p>
-      {text.map((part) =>
-        typeof part === 'string' ? part : <strong key={part.strong}>{part.strong}</strong>,
+      {text.map((part, i) =>
+        part === '\n' ? (
+          <br key={i} />
+        ) : typeof part === 'string' ? (
+          part
+        ) : (
+          <strong key={part.strong}>{part.strong}</strong>
+        ),
       )}
     </p>
   );
@@ -189,7 +195,7 @@ const directionIcons = new Map(
 );
 type DiveColors = Record<(typeof copy.directions)[number]['colorKey'], CSSProperties>;
 
-function Dive({ colors }: { colors: DiveColors }) {
+function Dive({ colors, cover }: { colors: DiveColors; cover: CoverTheme | undefined }) {
   const graph = useDiveMotion();
   const head = useDiveMotion();
   return (
@@ -209,8 +215,8 @@ function Dive({ colors }: { colors: DiveColors }) {
       >
         <DiveArrows />
         <div className="bz-seed" data-step="seed">
-          <div className="bz-record" aria-hidden="true" />
-          <h4>Ваш трек</h4>
+          <img className="pixel-corner-mask-1" src={cover?.image ?? logo} alt="" decoding="async" />
+          <h4>{cover?.title ?? 'Выбранный трек'}</h4>
         </div>
         <ul className="bz-paths" aria-label="Где Дайв ищет музыку">
           {copy.directions.map(({ title, icon, colorKey }) => (
@@ -287,7 +293,7 @@ export default function Bezdna({ project }: { project: Project }) {
     () =>
       ({
         backgroundColor: paper,
-        color: fromCover ? '#f4f1fc' : luminance < 0.18 ? 'white' : '#0e0f18',
+        '--color-foreground': fromCover ? '#f4f1fc' : luminance < 0.18 ? 'white' : '#0e0f18',
         '--color-accent': fromCover ? accent : 'currentcolor',
         '--color-tag-tone': accent,
       }) as CSSProperties,
@@ -318,6 +324,7 @@ export default function Bezdna({ project }: { project: Project }) {
           <div className="bz-lead">
             <h3>{copy.lead}</h3>
             <SectionDivider />
+            <CopyText text={copy.intro} />
             <div className="bz-links">
               {copy.links.map(({ label, href, icon, colorKey }) => (
                 <a
@@ -336,7 +343,7 @@ export default function Bezdna({ project }: { project: Project }) {
           </div>
         </div>
         <Media onCover={setCover} />
-        <Dive colors={colorStyles} />
+        <Dive colors={colorStyles} cover={cover} />
       </div>
     </section>
   );

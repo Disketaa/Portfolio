@@ -1,4 +1,5 @@
 export const unorthodox = {
+  playUrl: 'https://disketaa.github.io/Unorthodox/',
   description: [
     { text: 'Многопользовательская браузерная игра', muted: false },
     { text: ' для компании, в которой побеждает ', muted: true },

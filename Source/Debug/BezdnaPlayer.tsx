@@ -3,7 +3,7 @@ import Left from '../Assets/Bezdna/ThickChevronLeft.svg';
 import Right from '../Assets/Bezdna/ThickChevronRight.svg';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ChangeEvent, MouseEvent, RefObject } from 'react';
-import type { CoverProps } from './BezdnaArtwork.ts';
+import type { CoverProps, CoverTheme } from './BezdnaArtwork.ts';
 import { backdrop, prepareCover, useArtwork } from './BezdnaArtwork.ts';
 import logo from '../Assets/Bezdna/Logo.png';
 import Play from '../Assets/Bezdna/Play.svg';
@@ -22,13 +22,10 @@ import ThickChevronUp from '../Assets/Bezdna/ThickChevronUp.svg';
 import Maximise from '../Assets/Bezdna/Maximise.svg';
 import Minimise from '../Assets/Bezdna/Minimise.svg';
 
-type Track = {
+type Track = Pick<CoverTheme, 'title' | 'image' | 'accent'> & {
   file: string;
-  image: string;
-  title: string;
   artist: string | null;
   duration: number;
-  accent: string;
   colors: [number, number, number][];
 };
 type Song = Track & { theme: CSSProperties; cover: CSSProperties; background: CSSProperties };
@@ -237,7 +234,8 @@ function Player({ tracks, first, onCover }: CoverProps & { tracks: Song[]; first
   const [queue, setQueue] = useState(tracks);
   const [track, setTrack] = useState(first);
   useEffect(() => {
-    onCover({ accent: track.accent, wash: backdrop(track.colors, true) });
+    const { title, image, accent, colors } = track;
+    onCover({ title, image, accent, wash: backdrop(colors, true) });
   }, [track, onCover]);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(initialVolume);

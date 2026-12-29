@@ -15,7 +15,9 @@
 }
 
 .chapter.bz {
+  color: var(--color-foreground);
   --color-muted: currentcolor;
+  --color-text-secondary: color-mix(in srgb, currentcolor 74%, transparent);
   --color-accent: currentcolor;
   --color-section-caption: currentcolor;
   --color-divider: color-mix(in srgb, currentcolor 45%, transparent);
@@ -814,6 +816,15 @@ main #bezdna.bz p {
   max-width: 64ch;
   text-wrap: pretty;
 }
+.bz-lead > p,
+.bz-dive-head > p {
+  text-wrap: balance;
+  color: var(--color-text-secondary);
+}
+.bz :is(.bz-lead, .bz-dive-head) strong {
+  color: var(--color-foreground);
+}
+.bz .bz-lead > p,
 .bz :is(h3, h4) + p {
   margin-top: var(--spacing-4);
 }
@@ -908,7 +919,7 @@ main #bezdna.bz p {
   font-style: italic;
   font-synthesis: style;
 }
-.bz-dive-head :is(h3 > span, p > strong) {
+.bz-dive-head h3 > span {
   background-image: linear-gradient(
     90deg in oklab,
     #92135f,
@@ -926,10 +937,10 @@ main #bezdna.bz p {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bz-dive-head :is(h3 > span, p > strong) {
+  .bz-dive-head h3 > span {
     animation: bz-dive-glow var(--motion-hero-blink-duration) ease-in-out infinite alternate paused;
   }
-  .bz-dive-head[data-running] :is(h3 > span, p > strong) {
+  .bz-dive-head[data-running] h3 > span {
     animation-play-state: running;
   }
 }
@@ -981,20 +992,18 @@ main #bezdna.bz p {
 }
 .bz-seed {
   grid-area: seed;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   justify-self: center;
   display: grid;
   justify-items: center;
   gap: var(--spacing-4);
 }
-.bz-record {
+.bz-seed img {
   width: clamp(88px, 8.75vw, 168px);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #0e0f18 4%, #cebafa 4% 19%, #8972bb 19% 23%, transparent 23%),
-    repeating-radial-gradient(circle, transparent 0 4%, #0e0f18 4% 5%),
-    conic-gradient(from 25deg, #0e0f18, #595580 12%, #0e0f18 24% 50%, #595580 62%, #0e0f18 74%);
-  box-shadow: inset 0 0 0 var(--spacing-unit) #0e0f18;
+  object-fit: cover;
 }
 .bz .bz-paths {
   grid-area: routes;
@@ -1297,7 +1306,8 @@ main #bezdna.bz p {
     display: flex;
     align-items: center;
   }
-  .bz-record {
+  .bz-seed img {
+    flex: none;
     width: var(--spacing-16);
   }
   .bz-filter,
@@ -1355,7 +1365,7 @@ main #bezdna.bz p {
   background: #f4f1fc;
   color: #0e0f18;
 }
-.bz[data-cover] .bz-dive-head :is(h3 > span, p > strong) {
+.bz[data-cover] .bz-dive-head h3 > span {
   background-image: linear-gradient(90deg, var(--color-accent), #f4f1fc, var(--color-accent));
   filter: none;
 }
@@ -1372,9 +1382,6 @@ main #bezdna.bz p {
 }
 .bz[data-cover] .bz-queue :is(.mono, .bz-bars) {
   color: inherit;
-}
-.bz[data-cover] .bz-record {
-  box-shadow: inset 0 0 0 var(--spacing-unit) var(--color-accent);
 }
 .bz[data-cover] ::selection {
   background: var(--color-accent);
