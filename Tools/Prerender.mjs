@@ -42,6 +42,16 @@ try {
       new URL('../dist/' + output, import.meta.url),
     );
   }
+  const sourceDemo = new URL('../Source/Assets/Bezdna/Demo/', import.meta.url);
+  const demo = new URL('../dist/Bezdna/', import.meta.url);
+  const tracks = JSON.parse(await readFile(new URL('Tracks.json', sourceDemo), 'utf8'));
+  const media = tracks.flatMap(({ file, image }) => [file, image]);
+  if (media.some((name) => typeof name !== 'string' || !/^Track[1-9]\d*\.(?:mp3|webp)$/.test(name)))
+    throw new Error('Invalid Bezdna demo asset name.');
+  await mkdir(demo, { recursive: true });
+  for (const name of new Set(['Tracks.json', 'Credits.txt', ...media])) {
+    await copyFile(new URL(name, sourceDemo), new URL(name, demo));
+  }
   const licenses = new URL('../dist/licenses/', import.meta.url);
   await mkdir(licenses, { recursive: true });
   for (const name of ['LICENSES.md', 'OnestOFL.txt', 'GreatVibesOFL.txt']) {
@@ -54,6 +64,12 @@ try {
     new URL('../Source/Assets/Unorthodox/ShantellSansLicense.txt', import.meta.url),
     new URL('ShantellSansLicense.txt', licenses),
   );
+  for (const name of ['GeologicaOFL.txt', 'GolosTextOFL.txt']) {
+    await copyFile(
+      new URL('../Source/Assets/Bezdna/' + name, import.meta.url),
+      new URL(name, licenses),
+    );
+  }
   await copyFile(
     new URL('../Source/Components/ReactBits.LICENSE.md', import.meta.url),
     new URL('ReactBits.LICENSE.md', licenses),

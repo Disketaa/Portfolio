@@ -1,4 +1,3 @@
-import { BezdnaPanel } from './Bezdna.tsx';
 import { useState } from 'react';
 import type { ChangeEvent, MouseEvent, PointerEvent } from 'react';
 import { getIconMaskStyle } from '../Components/IconAssets.ts';
@@ -286,7 +285,6 @@ function Colors() {
 }
 
 const designTools = [
-  { id: 'bezdna', label: 'Bezdna', Component: BezdnaPanel },
   { id: 'typography', label: 'Typography', Component: Typography },
   { id: 'colors', label: 'Colors', Component: Colors },
   { id: 'pixel-scanner', label: 'Pixel Scanner', Component: PixelScannerPanel },
@@ -299,7 +297,7 @@ export function Playground() {
   const drag = usePlaygroundDrag();
   useParticleRaysDebug();
   const [expanded, setExpanded] = useState(false);
-  const [toolId, setToolId] = useState(location.hash === '#bezdna' ? 'bezdna' : 'typography');
+  const [toolId, setToolId] = useState('typography');
   const activeTool = designTools.find((tool) => tool.id === toolId);
 
   function toggle(event: MouseEvent<HTMLButtonElement>) {

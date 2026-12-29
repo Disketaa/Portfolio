@@ -1,0 +1,70 @@
+[
+  {
+    "file": "Track1.mp3",
+    "image": "Track1.webp",
+    "title": "Exiled Angel",
+    "artist": "Swyvern",
+    "duration": 209,
+    "accent": "#c5afea",
+    "colors": [
+      [140, 21, 81],
+      [123, 25, 67],
+      [44, 67, 100],
+      [34, 58, 99],
+      [63, 92, 149],
+      [105, 43, 99],
+      [45, 43, 49]
+    ]
+  },
+  {
+    "file": "Track2.mp3",
+    "image": "Track2.webp",
+    "title": "all before the fall",
+    "artist": "lightmxchine",
+    "duration": 240,
+    "accent": "#afb7ea",
+    "colors": [
+      [57, 63, 132],
+      [34, 43, 99],
+      [34, 45, 102],
+      [28, 40, 104],
+      [28, 41, 104],
+      [34, 41, 99],
+      [16, 20, 45]
+    ]
+  },
+  {
+    "file": "Track3.mp3",
+    "image": "Track3.webp",
+    "title": "worthless",
+    "artist": "axtrmnt",
+    "duration": 115,
+    "accent": "#afcdea",
+    "colors": [
+      [124, 158, 182],
+      [202, 203, 198],
+      [198, 200, 199],
+      [107, 152, 199],
+      [16, 70, 154],
+      [188, 192, 190],
+      [200, 201, 198]
+    ]
+  },
+  {
+    "file": "Track4.mp3",
+    "image": "Track4.webp",
+    "title": "Episode of February",
+    "artist": "moypuls0",
+    "duration": 96,
+    "accent": "#cdcdcd",
+    "colors": [
+      [111, 111, 111],
+      [150, 150, 150],
+      [127, 127, 127],
+      [86, 86, 86],
+      [112, 112, 112],
+      [97, 97, 97],
+      [148, 148, 148]
+    ]
+  }
+]

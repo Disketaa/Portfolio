@@ -30,9 +30,8 @@ type Track = Pick<CoverTheme, 'title' | 'image' | 'accent'> & {
 };
 type Song = Track & { theme: CSSProperties; cover: CSSProperties; background: CSSProperties };
 
-// Only Vite dev serves this ignored folder. A licensed set uses the same relative
-// Tracks.json + covers + audio contract, independently of the local preview.
-const library = import.meta.env.DEV ? '/.cache/Bezdna/' : './Bezdna/';
+// The approved tracks are copied as stable assets, not bundled into the application JS.
+const library = import.meta.env.DEV ? '/Source/Assets/Bezdna/Demo/' : './Bezdna/';
 async function loadTracks(signal: AbortSignal) {
   const res = await fetch(library + 'Tracks.json', { signal });
   if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) return [];
@@ -269,8 +268,17 @@ function Player({ tracks, first, onCover }: CoverProps & { tracks: Song[]; first
     else audio.current?.pause();
   }, [audio, start]);
   useEffect(() => {
-    const { title, image, accent, colors } = track;
-    onCover({ title, image, accent, wash: backdrop(colors, true), playing, toggle, readBands });
+    const { title, artist, image, accent, colors } = track;
+    onCover({
+      title,
+      artist,
+      image,
+      accent,
+      wash: backdrop(colors, true),
+      playing,
+      toggle,
+      readBands,
+    });
   }, [track, onCover, playing, toggle, readBands]);
   function select(song: Song, resume = true) {
     const player = audio.current;

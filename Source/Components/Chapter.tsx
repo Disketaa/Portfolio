@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import Bezdna from './Bezdna.tsx';
 import { UnorthodoxCase, UnorthodoxLogo } from './Unorthodox/Case.tsx';
 import { casePalette } from './Unorthodox/Palette.ts';
 import { HeadingText } from './HeadingText.tsx';
@@ -6,23 +6,10 @@ import { SectionDivider } from './SectionDivider.tsx';
 import type { Project } from '../Content/Portfolio.ts';
 import { caseStudies } from '../Content/CaseStudies.ts';
 import { CaseBlockView, CaseSections } from './CaseBlocks.tsx';
-const Preview =
-  import.meta.env.DEV &&
-  typeof window !== 'undefined' &&
-  new URLSearchParams(location.search).has('debug')
-    ? lazy(() => import('../Debug/Bezdna.tsx'))
-    : null;
-
 export function Chapter({ project }: { project: Project }) {
   const isUnorthodox = project.id === 'unorthodox';
   const sections = caseStudies.find((study) => study.slug === project.id)?.sections;
-  if (Preview && project.id === 'bezdna') {
-    return (
-      <Suspense fallback={null}>
-        <Preview project={project} />
-      </Suspense>
-    );
-  }
+  if (project.id === 'bezdna') return <Bezdna project={project} />;
   return (
     <section
       className={['chapter', project.variant, isUnorthodox && 'uq-static uq-light chapter-paper']

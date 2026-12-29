@@ -278,8 +278,8 @@ test('frozen production design rejects value changes while leaving dev preview i
   );
 });
 
-test('temporary Bezdna preview literals are exact and cannot authorize production changes', () => {
-  const preview = 'Source/Debug/Bezdna.css';
+test('approved Bezdna case literals are scoped and exact', () => {
+  const preview = 'Source/Components/Bezdna.css';
   const faces = `
     @font-face {font-family: Geologica; src: url('../Assets/Bezdna/Geologica.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap;}
     @font-face {font-family: 'Golos Text'; src: url('../Assets/Bezdna/GolosText.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap;}

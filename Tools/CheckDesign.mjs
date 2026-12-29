@@ -28,14 +28,14 @@ const propertyKey = (decl) => context(decl) + ' | ' + decl.prop;
 // approved local assets and their descriptors may bypass typography literal rules.
 const fontSheet = 'Source/Styles/Fonts.css';
 const unorthodoxSheet = 'Source/Components/Unorthodox/UnorthodoxCase.css';
-const bezdnaPreviewSheet = 'Source/Debug/Bezdna.css';
+const bezdnaCaseSheet = 'Source/Components/Bezdna.css';
 const approvedFaces = {
   [fontSheet]: [
     ['Tinylorder', '400', '../Assets/Fonts/Prepared/Tinylorder.woff2', 'woff2', 'block'],
     ['Onest', '100 900', '../Assets/Fonts/Prepared/Onest.woff2', 'woff2', 'block'],
     ['Great Vibes', '400', '../Assets/Fonts/Prepared/GreatVibes.woff2', 'woff2', 'swap'],
   ],
-  [bezdnaPreviewSheet]: [
+  [bezdnaCaseSheet]: [
     ['Geologica', '100 900', '../Assets/Bezdna/Geologica.woff2', 'woff2', 'swap'],
     ['Golos Text', '400 900', '../Assets/Bezdna/GolosText.woff2', 'woff2', 'swap'],
   ],
@@ -144,7 +144,7 @@ export function violations(css, source, previewValues = [], collectPreviewValues
       )
     )
       problems.push('Use a typography token');
-    if (path === bezdnaPreviewSheet && problems.length > before) {
+    if (path === bezdnaCaseSheet && problems.length > before) {
       const record = propertyKey(decl) + ' | ' + decl.value.trim().replace(/\s+/g, ' ');
       collectPreviewValues?.add(record);
       if (allowedPreviewValues.has(record)) problems.splice(before);

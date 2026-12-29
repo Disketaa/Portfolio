@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { observeStepMotion } from '../Components/StepMotion.ts';
+import { observeStepMotion } from './StepMotion.ts';
 
 type RGB = [number, number, number];
 
@@ -17,6 +17,7 @@ const orbs = [
 
 export type CoverTheme = {
   title: string;
+  artist: string | null;
   image: string;
   accent: string;
   wash: string;

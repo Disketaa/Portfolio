@@ -824,12 +824,11 @@ main #bezdna.bz p {
   max-width: 64ch;
   text-wrap: pretty;
 }
-.bz-lead > p,
-.bz-engine-head > p {
+.bz-lead > p {
   text-wrap: balance;
   color: var(--color-text-secondary);
 }
-.bz :is(.bz-lead, .bz-engine-head) strong {
+.bz .bz-lead strong {
   color: var(--color-foreground);
 }
 .bz .bz-lead > p,
@@ -965,13 +964,6 @@ main #bezdna.bz p {
 .bz-engine > .section-divider {
   margin-bottom: var(--spacing-12);
 }
-.bz-engine-head {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-module);
-  justify-content: space-between;
-  margin-bottom: var(--spacing-12);
-}
 .bz-engine h3 {
   font-size: clamp(34px, 5.3cqi, 84px);
   letter-spacing: -0.06em;
@@ -979,10 +971,6 @@ main #bezdna.bz p {
 .bz-engine em {
   color: var(--color-accent);
   font-style: normal;
-}
-.bz-engine .bz-engine-head p {
-  max-width: min(40%, 44ch);
-  margin: 0;
 }
 .bz-engine small {
   font: var(--font-caption);
@@ -992,6 +980,40 @@ main #bezdna.bz p {
 }
 .bz-engine p {
   color: var(--color-text-secondary);
+}
+.bz-engine .bz-rainbow-glow {
+  background-image: linear-gradient(
+    90deg in oklab,
+    color-mix(in srgb, var(--color-foreground) 38%, #ff98d3),
+    color-mix(in srgb, var(--color-foreground) 38%, #b48bff),
+    color-mix(in srgb, var(--color-foreground) 38%, #729bff),
+    color-mix(in srgb, var(--color-foreground) 38%, #71cbd4),
+    color-mix(in srgb, var(--color-foreground) 38%, #729bff),
+    color-mix(in srgb, var(--color-foreground) 38%, #b48bff),
+    color-mix(in srgb, var(--color-foreground) 38%, #ff98d3)
+  );
+  background-size: 180% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 var(--layout-border-emphasis) var(--color-accent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bz-rainbow-glow {
+    animation: bz-dive-glow var(--motion-hero-blink-duration) ease-in-out infinite alternate paused;
+  }
+  .bz-deck[data-running] .bz-rainbow-glow {
+    animation-play-state: running;
+  }
+}
+
+@keyframes bz-dive-glow {
+  from {
+    background-position: 0 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
 }
 .bz-engine strong {
   color: var(--color-foreground);
@@ -1021,235 +1043,17 @@ main #bezdna.bz p {
 }
 .bz-engine .bz-action:is(:hover, :focus-visible) {
   background: #f4f1fc;
-  box-shadow: inset 0 0 0 var(--layout-border-emphasis) var(--color-background);
 }
 .bz-action .pixel-icon {
   width: var(--spacing-5);
   height: var(--spacing-5);
 }
-.bz-route {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  list-style: none;
-  gap: var(--spacing-module);
-}
-.bz-node {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-5);
-  margin-bottom: var(--spacing-6);
-  color: var(--color-accent);
-}
-.bz-node svg {
-  width: clamp(52px, 5cqi, 80px);
-}
-.bz-route li:not(:last-child) .bz-node::after {
-  content: '';
-  flex: 1;
-  height: var(--spacing-4);
-  background: currentcolor;
-  opacity: 0.64;
-  clip-path: polygon(
-    0 44%,
-    calc(100% - 8px) 44%,
-    calc(100% - 8px) 0,
-    100% 50%,
-    calc(100% - 8px) 100%,
-    calc(100% - 8px) 56%,
-    0 56%
-  );
-}
-.bz-route small {
-  color: var(--color-accent);
-}
-.bz-route h4 {
-  font-size: clamp(22px, 2.1cqi, 36px);
-  margin-top: var(--spacing-3);
-}
-.bz .bz-route p {
-  font-size: clamp(16px, 1.4cqi, 21px);
-  margin-top: var(--spacing-3);
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  .bz-engine [data-active] .bz-node::after {
-    animation: bz-route-in 420ms ease-out backwards;
-  }
-  .bz-engine li:nth-child(2) .bz-node::after {
-    animation-delay: 260ms;
-  }
-  .bz-engine li:nth-child(3) .bz-node::after {
-    animation-delay: 520ms;
-  }
-}
-
-@keyframes bz-route-in {
-  from {
-    scale: 0 1;
-    transform-origin: left;
-  }
-  to {
-    scale: 1;
-    transform-origin: left;
-  }
-}
-.bz-index > div {
-  border-top: var(--layout-section-divider);
-}
-.bz-index > div:last-child {
-  border-bottom: var(--layout-section-divider);
-}
-.bz-index button,
-.bz-detail:not([hidden]) {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 6% 1fr 30% var(--spacing-module);
-  align-items: center;
-  gap: var(--spacing-4);
-}
-.bz-index button {
-  padding-block: var(--spacing-5);
-  font:
-    640 clamp(24px, 3cqi, 46px)/1.1 Geologica,
-    sans-serif;
-  letter-spacing: -0.05em;
-}
-.bz-index button small {
-  color: var(--color-text-secondary);
-}
-.bz-index button:is(:hover, [aria-expanded='true']) {
-  color: var(--color-accent);
-}
-.bz-index button b {
-  text-align: center;
-  font-weight: 400;
-}
-.bz-detail p {
-  grid-column: 2;
-}
-.bz-detail:not([hidden]) {
-  padding-bottom: var(--spacing-module);
-}
-.bz-plot {
-  grid-column: 3/-1;
-  color: var(--color-accent);
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--spacing-3);
-  align-items: center;
-}
-.bz-wave,
-.bz-lights {
-  display: flex;
-  height: var(--spacing-12);
-  align-items: center;
-  gap: 1px;
-}
-.bz-wave i,
-.bz-lights i {
-  flex: 1;
-  background: currentcolor;
-}
-.bz-wave:nth-child(2) {
-  opacity: 0.55;
-}
-.bz-index > div:first-child .bz-wave:last-child {
-  clip-path: inset(0 68% 0 0);
-}
-.bz-lights {
-  gap: var(--spacing-unit);
-}
-.bz-lights i {
-  height: 100%;
-}
-.bz-lights i:nth-child(2) {
-  opacity: 0.65;
-}
-.bz-lights i:nth-child(3) {
-  opacity: 0.35;
-}
-.bz-lights i:nth-child(4) {
-  opacity: 0.8;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .bz-plot {
-    animation: bz-appear 220ms ease-out;
-  }
-}
-
-.bz-lab,
 .bz-deck {
   display: grid;
-  grid-template-columns: 4fr 5fr;
+  grid-template-columns: 1.04fr 1fr;
   gap: 6cqi;
   align-items: center;
-}
-.bz-probe .bz-action {
-  margin-top: var(--spacing-6);
-}
-.bz-action i {
-  width: var(--spacing-2);
-  height: var(--spacing-2);
-  background: currentcolor;
-}
-.bz-reservoir {
-  padding: clamp(16px, 2.5cqi, 40px);
-  background: var(--color-accent-muted);
-  color: var(--color-background);
-}
-.bz-reservoir > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.bz-reservoir > div:first-child {
-  border-bottom: 1px dotted currentcolor;
-  padding-bottom: var(--spacing-4);
-}
-.bz-reservoir .bz-counter {
-  justify-content: start;
-  align-items: baseline;
-  margin-block: var(--spacing-5);
-  font:
-    640 clamp(20px, 2.2cqi, 36px)/1 Geologica,
-    sans-serif;
-  letter-spacing: -0.04em;
-  gap: var(--spacing-2);
-}
-.bz-counter strong {
-  font-size: clamp(56px, 8cqi, 128px);
-  color: inherit;
-  letter-spacing: -0.07em;
-  font-variant-numeric: tabular-nums;
-}
-.bz-counter div {
-  margin-left: auto;
-  text-align: right;
-  font-size: clamp(16px, 1.7cqi, 28px);
-}
-.bz-blocks {
-  gap: clamp(3px, 0.5cqi, 8px);
-  margin-bottom: var(--spacing-4);
-}
-.bz-blocks i {
-  height: clamp(64px, 9cqi, 144px);
-  flex: 1;
-  background: repeating-linear-gradient(
-    to top,
-    currentcolor 0 calc(10% - 3px),
-    transparent calc(10% - 3px) 10%
-  );
-}
-.bz-blocks i[data-empty] {
-  opacity: 0.16;
-}
-.bz-reservoir[data-offline] small:last-child {
-  font-weight: bold;
-}
-
-.bz-deck {
-  grid-template-columns: 1.04fr 1fr;
 }
 
 .bz-model {
@@ -1441,8 +1245,17 @@ main #bezdna.bz p {
   width: 11cqi;
   aspect-ratio: 1;
 }
-.bz-print strong {
+.bz-print-track {
   flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--spacing-unit);
+}
+.bz-print-track span {
+  font-size: 3cqi;
+  opacity: 0.72;
+}
+.bz-print-track :is(strong, span) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1547,7 +1360,13 @@ main #bezdna.bz p {
 .bz-deck[data-live] .bz-meters i {
   min-width: 100%;
 }
+.bz-listen .bz-action {
+  flex: none;
+}
 .bz-listen small {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
   color: var(--color-text-secondary);
 }
 
@@ -1590,32 +1409,9 @@ main #bezdna.bz p {
 }
 
 @container (width < 900px) {
-  .bz-engine-head {
-    display: block;
-  }
-  .bz-engine .bz-engine-head p {
-    max-width: 52ch;
-    margin-top: var(--spacing-4);
-  }
-  .bz-route {
-    grid-template-columns: 1fr 1fr;
-  }
-  .bz-route li:nth-child(2) .bz-node::after {
-    display: none;
-  }
-  .bz-engine-head,
   .bz-engine > .section-divider {
     margin-bottom: var(--spacing-6);
   }
-  .bz-index button,
-  .bz-detail:not([hidden]) {
-    grid-template-columns: auto 1fr auto var(--spacing-6);
-  }
-  .bz-detail p,
-  .bz-plot {
-    grid-column: 1/-1;
-  }
-  .bz-lab,
   .bz-deck {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-6);
@@ -1624,72 +1420,18 @@ main #bezdna.bz p {
     width: min(100%, 570px);
     justify-self: center;
   }
-  .bz-reservoir .bz-counter {
-    margin-block: var(--spacing-4);
-  }
 }
 
 @container (width < 540px) {
-  .bz-route {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-5);
-  }
-  .bz-route li {
-    display: grid;
-    grid-template-columns: var(--spacing-11) minmax(0, 1fr);
-    gap: var(--spacing-4);
-  }
-  .bz-node {
-    flex-direction: column;
-    gap: var(--spacing-3);
-    margin: 0;
-  }
-  .bz-node svg {
-    width: 100%;
-  }
-  .bz-route li:not(:last-child) .bz-node::after {
-    display: block;
-    width: 2px;
-    height: auto;
-    clip-path: none;
-    animation: none;
-  }
-  .bz-route h4,
-  .bz .bz-route p {
-    margin-top: var(--spacing-2);
-  }
-  .bz-index button {
-    grid-template-columns: auto 1fr auto;
-    gap: var(--spacing-2);
-  }
-  .bz-index button small:nth-child(3) {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .bz-index button b {
-    grid-column: 3;
-    grid-row: 1/3;
-  }
   .bz-meters small,
-  .bz-listen small,
-  .bz-plot small,
-  .bz-reservoir small {
+  .bz-listen small {
     font-size: 12px;
   }
   .bz-listen {
     gap: var(--spacing-3);
   }
-  .bz-action {
-    flex: none;
-  }
   .bz-deck .bz-action {
     padding-inline: var(--spacing-3);
-  }
-  .bz-counter div {
-    font-size: 14px;
-  }
-  .bz-reservoir .bz-counter {
-    gap: var(--spacing-unit);
   }
   .bz-meters > div {
     gap: var(--spacing-2);

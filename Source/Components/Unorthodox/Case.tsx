@@ -6,7 +6,7 @@ import { observeUnorthodoxSway } from './Sway.ts';
 import { PixelTagIcon, PixelTagList } from '../PixelTags.tsx';
 import { getTagToneStyle } from '../TagTone.ts';
 import { unorthodox } from '../../Content/Unorthodox.ts';
-import { logoStyle, introStyle, answerPalette, creationTints, playerPalette } from './Palette.ts';
+import { logoStyle, introStyle, answerPalette, creationTints } from './Palette.ts';
 import star from '../../Assets/Unorthodox/Star.svg';
 import ghost from '../../Assets/Unorthodox/Ghost.svg';
 import heart from '../../Assets/Unorthodox/Heart.svg';
@@ -160,7 +160,7 @@ export function UnorthodoxCase() {
               href={unorthodox.playUrl}
               target="_blank"
               rel="noopener noreferrer"
-              style={playerPalette}
+              style={logoStyle}
             >
               <PixelTagIcon icon="Gamepad" />
               Играть
