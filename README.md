@@ -1,5 +1,7 @@
 # Disketaa — Modular Works
 
+[Live portfolio](https://disketaa.ru/)
+
 Responsive portfolio, evolved from the selected 02-grid concept. React + TypeScript components render through Vite. Production includes the complete portfolio HTML and inline vector artwork before JavaScript loads; React hydrates that same tree for interactive components. Edit case copy and ordering in `Source/Content/Portfolio.ts`.
 
 ```sh

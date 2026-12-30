@@ -3,8 +3,8 @@ import { ContactChannels } from '../Content/Contact.ts';
 import { onSiteMotionReady } from './AnimationStartup.ts';
 
 const websiteId = 'f8e5fefd-0f64-465c-ada2-aac286de953b';
-const hostname = 'disketaa.github.io';
-const path = '/Portfolio/';
+const hostname = 'disketaa.ru';
+const path = '/';
 type EventData = Record<string, string | number>;
 type Tracker = { track: (payload: (base: Record<string, unknown>) => object) => unknown };
 type FontPrankAction = 'shown' | 'changed' | 'restored' | 'dismissed';
