@@ -73,8 +73,16 @@
   flex: 1;
   flex-direction: column;
 }
-.bz-media {
+.bz-media-demo {
   grid-area: media;
+  display: grid;
+  gap: var(--spacing-2);
+}
+.bz-media-note {
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+}
+.bz-media {
   container-type: inline-size;
   background: #0e0f18;
   color: #f4f1fc;

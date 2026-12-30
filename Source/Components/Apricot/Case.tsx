@@ -912,9 +912,13 @@ export function ApricotCase() {
       <div className="bz-lead">
         <h3>Автоматизация Android-приложения.</h3>
         <SectionDivider />
+        <p>Один и тот же набор правок приходится повторять для каждого кадра.</p>
         <p>
           Apricot записывает действия пользователя в Meitu и <em>превращает их в макросы</em>,
           которые можно воспроизводить на всей серии фотографий.
+        </p>
+        <p>
+          <em>210 из 210 фото</em> обработано в тесте очереди шаблонов на моём ПК.
         </p>
         <a
           href="https://github.com/Disketaa/Apricot"
@@ -1119,6 +1123,10 @@ export function ApricotCase() {
               <figure className="ap-test-metrics" ref={metricsRef}>
                 <figcaption aria-description="Один реальный тест очереди шаблонов Apricot 0.2.2">
                   Пакетная обработка
+                  <span className="ap-metric-context">
+                    Apricot 0.2.2 · очередь шаблонов на моём ПК. Вручную: ~30–40 с/фото по моему
+                    опыту. 3 успешных восстановления.
+                  </span>
                 </figcaption>
                 <dl className="activity-metrics">
                   <div className="activity-metric ap-metric-confirmed pixel-corner-mask-1">

@@ -22,7 +22,7 @@ const tagIcons: Partial<Record<string, string>> = {
 export function WorkIndex() {
   return (
     <section className="index section-start" id="work" aria-label="Работы">
-      <SectionDivider label="Избранные работы" />
+      <SectionDivider label="Личные проекты" />
       {Projects.map((entry) => {
         const fullDate = entry.overview.createdAt.split('-').reverse().join('.');
         const appLogo = appLogos[entry.overview.icon];
@@ -82,6 +82,63 @@ export function WorkIndex() {
           </a>
         );
       })}
+      <div className="index-commercial">
+        <SectionDivider label="Коммерческие проекты" />
+        <div className="index-commercial-row">
+          <div>
+            <h3>ФосАгро-Сервис</h3>
+            <p>UX/UI · промышленные интерфейсы в MasterSCADA 4D</p>
+          </div>
+          <div className="index-commercial-links">
+            <time>2023–2024</time>
+            <a
+              href="https://www.behance.net/gallery/230099207/fosagro-MasterSCADA-4D"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Кейс{' '}
+              <span
+                aria-hidden="true"
+                className="pixel-icon"
+                style={getIconMaskStyle('LinkArrow')}
+              />
+            </a>
+          </div>
+        </div>
+        <div className="index-commercial-row">
+          <div>
+            <h3>PrimeHill</h3>
+            <p>Проектный веб-дизайн · адаптивные прототипы, компоненты и иконки</p>
+          </div>
+          <div className="index-commercial-links">
+            <time>2025</time>
+            <a
+              href="https://www.behance.net/gallery/230098823/Prime-Hill-Website"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              PrimeHill{' '}
+              <span
+                aria-hidden="true"
+                className="pixel-icon"
+                style={getIconMaskStyle('LinkArrow')}
+              />
+            </a>
+            <a
+              href="https://www.behance.net/gallery/230098605/ruteh-Landing"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              RuTech{' '}
+              <span
+                aria-hidden="true"
+                className="pixel-icon"
+                style={getIconMaskStyle('LinkArrow')}
+              />
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

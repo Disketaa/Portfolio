@@ -37,13 +37,16 @@ function Media({ onCover }: CoverProps) {
     };
   }, []);
   return (
-    <div ref={frame} className="bz-media pixel-corner-mask-1">
-      {near && (
-        <Suspense fallback={null}>
-          <Player onCover={onCover} />
-        </Suspense>
-      )}
-    </div>
+    <figure className="bz-media-demo">
+      <div ref={frame} className="bz-media pixel-corner-mask-1">
+        {near && (
+          <Suspense fallback={null}>
+            <Player onCover={onCover} />
+          </Suspense>
+        )}
+      </div>
+      <figcaption className="bz-media-note">Демонстрация плеера с локальной очередью.</figcaption>
+    </figure>
   );
 }
 
@@ -107,6 +110,10 @@ export default function Bezdna({ project }: { project: Project }) {
           <div className="bz-lead">
             <h3>{copy.lead}</h3>
             <SectionDivider />
+            <p>
+              Дайв автоматически собирает рекомендации на основе выбранного трека.{' '}
+              <strong>Ручная очередь всегда имеет приоритет.</strong>
+            </p>
             <CopyText text={copy.intro} />
             <div className="bz-links">
               {copy.links.map(({ label, href, icon, colorKey }) => (

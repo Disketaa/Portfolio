@@ -212,7 +212,10 @@
   --layout-marker-offset-top: var(--primitive-px-negative-3);
   --layout-marker-offset-left: calc(var(--primitive-number-negative-1) * var(--spacing-unit));
   --layout-visually-hidden-offset: var(--primitive-px-negative-9999);
+  --layout-hero-wordmark-short-height: var(--primitive-px-280);
+  --layout-hero-portrait-short-width: var(--primitive-px-280);
   --text-hero-copy-size: calc(var(--text-body-size) * var(--primitive-line-1-5));
+  --text-hero-title-short-size: min(var(--text-hero-title-size), var(--primitive-px-56));
   --text-hero-title-compact-size: max(var(--text-heading-compact-size), var(--spacing-6));
   --text-hero-title-size: clamp(
     var(--primitive-rem-2-5),

@@ -6,6 +6,10 @@ import { HeroFloppy } from './HeroFloppy.tsx';
 import { SectionBookend } from './SectionBookend.tsx';
 import { SectionDivider } from './SectionDivider.tsx';
 import { FontToggle } from './FontToggle.tsx';
+import { ContactChannels } from '../Content/Contact.ts';
+import { getIconMaskStyle } from './IconAssets.ts';
+
+const resume = ContactChannels.find((channel) => channel.id === 'resume');
 
 export function Hero() {
   return (
@@ -33,6 +37,37 @@ export function Hero() {
             <p>Проектирую интерфейсы и довожу их до работающих продуктов.</p>
             <SectionDivider />
             <div className="hero-study-actions">
+              <a
+                className="hero-study-action hero-study-action-primary pixel-corner-mask-1 motion-color"
+                href="#work"
+              >
+                <span className="pixel-icon" aria-hidden="true" style={getIconMaskStyle('Index')} />
+                Работы
+              </a>
+              {resume && (
+                <a
+                  className="hero-study-action pixel-corner-mask-1 motion-color"
+                  href={resume.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-analytics-contact="resume"
+                >
+                  Резюме
+                  <span
+                    className="pixel-icon"
+                    aria-hidden="true"
+                    style={getIconMaskStyle('LinkArrow')}
+                  />
+                </a>
+              )}
+              <a className="hero-study-action pixel-corner-mask-1 motion-color" href="#contact">
+                <span
+                  className="pixel-icon"
+                  aria-hidden="true"
+                  style={getIconMaskStyle('Contact')}
+                />
+                Написать
+              </a>
               <FontToggle />
             </div>
           </div>

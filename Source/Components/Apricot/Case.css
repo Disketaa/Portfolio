@@ -1265,3 +1265,10 @@ main #apricot.ap-case p {
     animation-play-state: paused;
   }
 }
+
+.ap-metric-context {
+  display: block;
+  margin-top: var(--spacing-unit);
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+}
