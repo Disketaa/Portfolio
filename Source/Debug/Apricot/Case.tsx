@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent, SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { getIconMaskStyle } from '../../Components/IconAssets.ts';
+import { CasePlayButton } from '../../Components/CasePlayer.tsx';
 import { PixelTagList } from '../../Components/PixelTags.tsx';
 import { SectionDivider } from '../../Components/SectionDivider.tsx';
 import { useFullBleedLayer } from '../../Components/UseFullBleedLayer.ts';
@@ -37,13 +38,10 @@ const steps = [
   'Текстура',
   'Сила текстуры',
   'Фильтры',
-  'Молочный',
+  'Молочный тон',
   'Применить',
 ];
 const number = (value: number) => String(value).padStart(2, '0');
-const playheadStyles = steps.map((_, index) => ({
-  transform: `translateX(${String(index * 100)}%)`,
-}));
 
 function Icon({ name }: { name: string }) {
   return <span className="pixel-icon" style={getIconMaskStyle(name)} aria-hidden="true" />;
@@ -145,7 +143,7 @@ function Phone() {
       <div className="ap-phone">
         <div className="ap-cap mono">
           <img src={logo} alt="" width="24" height="24" />
-          Молочный
+          Молочный тон
         </div>
         <div className="ap-photo" ref={area} onDoubleClick={reset}>
           <div ref={layer}>
@@ -191,9 +189,77 @@ function Phone() {
 function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) {
   const background = useFullBleedLayer();
   const video = useRef<HTMLVideoElement>(null);
+  const playhead = useRef<HTMLSpanElement>(null);
+  const actionLabel = useRef<HTMLElement>(null);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const step = Math.min(steps.length - 1, Math.floor(time));
+  const previousStep = useRef(step);
+
+  useLayoutEffect(() => {
+    const player = video.current;
+    const marker = playhead.current;
+    const track = marker?.parentElement;
+    if (!player || !marker || !track) return;
+    let width = 0;
+    let frame = 0;
+    function sync() {
+      if (!player || !marker) return;
+      const progress =
+        Number.isFinite(player.duration) && player.duration > 0
+          ? Math.max(0, Math.min(1, player.currentTime / player.duration))
+          : 0;
+      marker.style.transform = `translateX(${String(progress * width)}px)`;
+    }
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      sync();
+    }
+    function tick() {
+      sync();
+      frame = player && !player.paused && !player.ended ? requestAnimationFrame(tick) : 0;
+    }
+    function start() {
+      if (!frame) tick();
+    }
+    const resize = new ResizeObserver(() => {
+      width = Math.max(0, track.clientWidth - marker.offsetWidth);
+      sync();
+    });
+    resize.observe(track);
+    player.addEventListener('play', start);
+    player.addEventListener('pause', stop);
+    player.addEventListener('ended', stop);
+    player.addEventListener('seeking', sync);
+    player.addEventListener('timeupdate', sync);
+    player.addEventListener('loadedmetadata', sync);
+    start();
+    return () => {
+      stop();
+      resize.disconnect();
+      player.removeEventListener('play', start);
+      player.removeEventListener('pause', stop);
+      player.removeEventListener('ended', stop);
+      player.removeEventListener('seeking', sync);
+      player.removeEventListener('timeupdate', sync);
+      player.removeEventListener('loadedmetadata', sync);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const label = actionLabel.current;
+    if (!label || previousStep.current === step) return;
+    previousStep.current = step;
+    label.setAttribute('data-peak', '');
+    const timer = window.setTimeout(() => {
+      label.removeAttribute('data-peak');
+    }, 120);
+    return () => {
+      window.clearTimeout(timer);
+      label.removeAttribute('data-peak');
+    };
+  }, [step]);
 
   useLayoutEffect(() => {
     chapter.classList.add('chapter-paper', 'bz', 'ap-case', 'ap-' + variant);
@@ -203,23 +269,11 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
     };
   }, [chapter, variant]);
 
-  function play(show: boolean) {
+  function toggle() {
     const player = video.current;
     if (!player) return;
-    if (show)
-      player.scrollIntoView({
-        block: 'center',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      });
-    void player.play();
-  }
-
-  function show() {
-    play(true);
-  }
-  function toggle() {
-    if (playing) video.current?.pause();
-    else play(false);
+    if (player.paused) void player.play();
+    else player.pause();
   }
   function updateTime(event: SyntheticEvent<HTMLVideoElement>) {
     setTime(event.currentTarget.currentTime);
@@ -248,16 +302,26 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
           Обрабатываю один портрет в Meitu. Apricot записывает <strong>клики и свайпы</strong>, а
           затем повторяет их на каждом снимке серии.
         </p>
-        <button type="button" className="bz-link pixel-corner-mask-1 motion-color" onClick={show}>
-          <Icon name="Play" />
-          {playing ? 'К записи' : 'Смотреть сценарий'}
-        </button>
+        <a
+          href="https://github.com/Disketaa/Apricot"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bz-link pixel-corner-mask-1 motion-color"
+        >
+          <Icon name="Github" />
+          Репозиторий
+        </a>
       </div>
     </div>
   );
 
   const player = (
-    <div className="ap-player">
+    <button
+      type="button"
+      className="ap-player"
+      aria-label={playing ? 'Пауза видео' : 'Воспроизвести видео'}
+      onClick={toggle}
+    >
       <video
         ref={video}
         className="pixel-corner-mask-1"
@@ -266,24 +330,28 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
         height="832"
         muted
         playsInline
-        controls
         preload="metadata"
-        aria-label="Демонстрация сценария «Молочный» в Meitu без звука"
+        aria-label="Демонстрация сценария «Молочный тон» в Meitu без звука"
         onTimeUpdate={updateTime}
         onPlay={updatePlaying}
         onPause={updatePlaying}
+        onEnded={updatePlaying}
       />
-    </div>
+    </button>
   );
 
   const sequence = (
     <div className="ap-sequence">
-      <div className="ap-status mono">
-        <button type="button" aria-label={playing ? 'Пауза' : 'Воспроизвести'} onClick={toggle}>
-          <Icon name={playing ? 'Pause' : 'Play'} />
-        </button>
-        <span>Молочный</span>
-        <b>{steps[step]}</b>
+      <div className="ap-status mono uq-controls">
+        <CasePlayButton
+          playing={playing}
+          label={playing ? 'Пауза' : 'Воспроизвести'}
+          onClick={toggle}
+        />
+        <span>Молочный тон</span>
+        <b ref={actionLabel} className="case-peak-label">
+          {steps[step]}
+        </b>
         <span>{number(step + 1)} / 14</span>
       </div>
       <div className="ap-actions" role="group" aria-label="Действия сценария">
@@ -299,7 +367,7 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
             onClick={selectAction}
           />
         ))}
-        <span className="ap-playhead" aria-hidden="true" style={playheadStyles[step]} />
+        <span className="ap-playhead" aria-hidden="true" ref={playhead} />
       </div>
     </div>
   );
@@ -323,7 +391,7 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
         <div className="ap-pair ap-process">
           {variant === 'timeline' ? <Phone /> : player}
           <div>
-            <h3>«Молочный» за 14 действий.</h3>
+            <h3>«Молочный тон» за 14 действий.</h3>
             {variant === 'timeline' ? (
               <p>
                 Приблизьте портрет и перетащите кадр. Переключайте «До» и «После», чтобы сравнить

@@ -24,7 +24,7 @@ export const Projects: readonly Project[] = [
       tags: ['Desktop', 'Automation'],
       createdAt: '2026-12-15', // Git root commit 7f1bc5be69b75ef6ec740d9064845c167ab056d5.
     },
-    category: 'ПРИЛОЖЕНИЕ',
+    category: 'ПАКЕТНАЯ РЕТУШЬ',
     variant: '',
     blocks: [
       {

@@ -1386,12 +1386,14 @@ main #bezdna.bz p {
   .bz-deck[data-live] :is(.bz-ribbons i, .bz-reflections i) {
     transition: opacity 140ms ease-out;
   }
-  .bz-deck[data-live] .bz-channel small {
+  .bz-deck[data-live] .bz-channel small,
+  .case-peak-label {
     transition:
       filter 400ms ease-out,
       text-shadow 400ms ease-out;
   }
-  .bz-channel[data-peak] small {
+  .bz-channel[data-peak] small,
+  .case-peak-label[data-peak] {
     filter: brightness(1.45) blur(0.8px);
     text-shadow:
       0 0 8px var(--color-tag-tone),
@@ -1403,7 +1405,8 @@ main #bezdna.bz p {
   .bz-cassette[data-peak] {
     filter: brightness(1.16) blur(1.6px);
   }
-  .bz-deck[data-live] :is(.bz-channel[data-peak] small, .bz-cassette[data-peak]) {
+  .bz-deck[data-live] :is(.bz-channel[data-peak] small, .bz-cassette[data-peak]),
+  .case-peak-label[data-peak] {
     transition-duration: 95ms;
   }
 }

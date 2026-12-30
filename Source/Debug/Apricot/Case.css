@@ -70,11 +70,12 @@ main #apricot.ap-case p {
   background: var(--color-background);
 }
 .ap-player {
-  background: var(--color-surface-subtle);
-  padding: var(--spacing-2);
-  box-shadow: 0 24px 64px #11111342;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
-  border-radius: 12px;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+  border: 0;
 }
 .ap-sequence {
   margin-top: 24px;
@@ -89,21 +90,6 @@ main #apricot.ap-case p {
   margin-inline-start: auto;
   color: var(--color-accent);
   font-weight: inherit;
-}
-.ap-status button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  flex: none;
-  background: var(--color-accent);
-  color: var(--color-background);
-  cursor: pointer;
-}
-.ap-status .pixel-icon {
-  width: 20px;
-  aspect-ratio: 1;
 }
 .ap-actions {
   position: relative;
@@ -342,9 +328,6 @@ main #apricot.ap-case p {
   .ap-status > :last-child {
     margin-left: auto;
   }
-  .ap-player {
-    padding: 3px;
-  }
   .ap-studio {
     padding: 16px;
   }
@@ -374,13 +357,9 @@ main #apricot.ap-case p {
 .ap-playhead {
   position: absolute;
   inset: 0 auto 0 0;
-  width: calc(100% / 14);
+  width: 2px;
   pointer-events: none;
-  background: linear-gradient(
-      var(--color-project-apricot-icon-hover),
-      var(--color-project-apricot-icon-hover)
-    )
-    center / 2px 100% no-repeat;
+  background: var(--color-project-apricot-icon-hover);
 }
 
 @keyframes ap-enter {
@@ -443,8 +422,7 @@ main #apricot.ap-case p {
   .ap-photo:active div {
     transition: none;
   }
-  .ap-compare::before,
-  .ap-playhead {
+  .ap-compare::before {
     transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .ap-actions button::before,

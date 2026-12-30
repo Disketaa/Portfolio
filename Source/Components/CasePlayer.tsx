@@ -52,6 +52,27 @@ function RangeControl({
   );
 }
 
+export function CasePlayButton({
+  playing,
+  label,
+  onClick,
+}: {
+  playing: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="uq-play"
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      data-playing={playing}
+    />
+  );
+}
+
 export function CasePlayer({
   film,
   poster,
@@ -267,14 +288,7 @@ export function CasePlayer({
           </div>
         )}
         <div className="uq-controls">
-          <button
-            type="button"
-            className="uq-play"
-            onClick={toggle}
-            title={playLabel}
-            aria-label={playLabel}
-            data-playing={playing}
-          />
+          <CasePlayButton playing={playing} label={playLabel} onClick={toggle} />
           <span className="mono pixel-text">
             {clock(time)}
             <span className="uq-duration"> / {clock(duration)}</span>
