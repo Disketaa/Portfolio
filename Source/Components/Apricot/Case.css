@@ -1,4 +1,4 @@
-.chapter.ap-case {
+.chapter.bz.ap-case {
   --color-foreground: #fff;
   --color-accent: var(--color-project-apricot-icon-hover);
   --color-tag-tone: var(--color-accent);
@@ -55,7 +55,7 @@ main #apricot.ap-case p {
   border: none;
   padding-inline: var(--spacing-6);
   margin-top: var(--spacing-module);
-  background: var(--color-project-apricot-icon-hover);
+  background: var(--color-accent);
   color: var(--color-background);
   cursor: pointer;
 }

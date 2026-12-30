@@ -8,6 +8,7 @@
   --primitive-color-bronze: #917f5f;
   --primitive-color-dusky-bronze: #71644b;
   --primitive-color-sand: #b5a484;
+  --primitive-color-light-sand: #d6c6a9;
   --primitive-color-umber: #2d2b25;
   --primitive-color-gold: #ffd22e;
   --primitive-color-ochre-muted: #bda15a;
@@ -38,6 +39,7 @@
   --primitive-px-14: 14px;
   --primitive-px-12: 12px;
   --primitive-px-16: 16px;
+  --primitive-px-18: 18px;
   --primitive-px-20: 20px;
   --primitive-px-24: 24px;
   --primitive-px-32: 32px;
@@ -137,6 +139,7 @@
   --color-muted: var(--primitive-color-bronze);
   --color-section-caption: var(--primitive-color-dusky-bronze);
   --color-text-secondary: var(--primitive-color-sand);
+  --color-index-description: var(--primitive-color-light-sand);
   --color-muted-icon-opacity: var(--primitive-number-0-5);
   --color-divider: var(--primitive-color-umber);
   --color-accent: var(--primitive-color-gold);
@@ -154,9 +157,7 @@
   --color-mask-opaque: var(--primitive-color-black);
   --color-media-placeholder: var(--primitive-color-charcoal);
   --color-surface-subtle: var(--primitive-color-near-coal);
-  --color-project-apricot-icon: var(--color-tone-orange);
   --color-project-apricot-icon-hover: var(--primitive-color-apricot-light);
-  --color-project-bezdna-icon: var(--color-tone-violet);
   --color-project-bezdna-icon-hover: var(--primitive-color-violet-light);
 
   /* Approved gallery dimensions and motion. */
@@ -297,6 +298,9 @@
 
   /* Typography / shared family and roles */
   --text-body-family: var(--primitive-font-family-tinylorder);
+  --text-index-description-family: var(--primitive-font-family-onest);
+  --text-index-description-size: var(--primitive-px-18);
+  --text-index-description-compact-size: var(--primitive-px-16);
   --text-prank-family: var(--primitive-font-family-galactic);
   --text-unorthodox-logo-width: var(--primitive-em-0-72);
   --text-prank-line-height: calc(var(--primitive-px-8) / var(--primitive-px-7));

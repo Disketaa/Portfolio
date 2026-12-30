@@ -203,18 +203,15 @@ summary {
 
 /* The index and timeline share the same project interaction palette. */
 .index a[data-project='apricot']:is(:hover, :focus-visible),
-.index a[data-project='apricot']:is(:hover, :focus-visible) .index-icon,
 .scroll-timeline-segment[data-project='apricot']:is(:hover, [aria-current='location']) {
   color: var(--color-project-apricot-icon-hover);
 }
 
 .index a[data-project='bezdna']:is(:hover, :focus-visible),
-.index a[data-project='bezdna']:is(:hover, :focus-visible) .index-icon,
 .scroll-timeline-segment[data-project='bezdna']:is(:hover, [aria-current='location']) {
   color: var(--color-project-bezdna-icon-hover);
 }
 
-.index a[data-project='unorthodox']:is(:hover, :focus-visible) .index-icon,
 .scroll-timeline-segment[data-project='unorthodox']:hover {
   color: var(--color-accent);
 }

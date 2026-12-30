@@ -29,19 +29,7 @@
   grid-area: icon;
   width: var(--layout-index-icon-size);
   height: var(--layout-index-icon-size);
-}
-
-/* Brand marks are muted at rest; common interactive brand colors are in Base.css. */
-.index a[data-project='apricot'] .index-icon {
-  color: var(--color-project-apricot-icon);
-}
-
-.index a[data-project='bezdna'] .index-icon {
-  color: var(--color-project-bezdna-icon);
-}
-
-.index a[data-project='unorthodox'] .index-icon {
-  color: var(--color-accent-muted);
+  object-fit: contain;
 }
 
 .index-copy {
@@ -59,8 +47,10 @@
 }
 
 .index-description {
-  color: var(--color-muted);
+  color: var(--color-index-description);
   font: var(--font-body);
+  font-family: var(--text-index-description-family);
+  font-size: var(--text-index-description-size);
 }
 
 .index-meta {
@@ -115,6 +105,9 @@
   }
   .index-title {
     font-size: var(--text-heading-compact-size);
+  }
+  .index-description {
+    font-size: var(--text-index-description-compact-size);
   }
   .index-meta {
     display: flex;

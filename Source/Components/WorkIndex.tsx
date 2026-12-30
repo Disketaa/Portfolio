@@ -4,6 +4,15 @@ import { Projects } from '../Content/Portfolio.ts';
 import { getIconMaskStyle } from './IconAssets.ts';
 import { hoverBlurEvents } from './HoverMotion.ts';
 import { PixelTagList, PixelTagIcon } from './PixelTags.tsx';
+import apricotLogo from '../Assets/Apricot/Logo.png';
+import bezdnaLogo from '../Assets/Bezdna/Logo.png';
+import unorthodoxLogo from '../Assets/Unorthodox/AppIcon.svg';
+
+const appLogos: Partial<Record<string, string>> = {
+  Apricot: apricotLogo,
+  Bezdna: bezdnaLogo,
+  Unorthodox: unorthodoxLogo,
+};
 
 const tagIcons: Partial<Record<string, string>> = {
   Automation: 'Gear',
@@ -16,6 +25,7 @@ export function WorkIndex() {
       <SectionDivider label="Избранные работы" />
       {Projects.map((entry) => {
         const fullDate = entry.overview.createdAt.split('-').reverse().join('.');
+        const appLogo = appLogos[entry.overview.icon];
         return (
           <a
             className="motion-color"
@@ -24,11 +34,22 @@ export function WorkIndex() {
             href={'#' + entry.id}
             {...hoverBlurEvents}
           >
-            <span
-              aria-hidden="true"
-              className="index-icon pixel-icon motion-color"
-              style={getIconMaskStyle(entry.overview.icon)}
-            />
+            {appLogo ? (
+              <img
+                className="index-icon"
+                src={appLogo}
+                alt=""
+                width="56"
+                height="56"
+                decoding="async"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="index-icon pixel-icon"
+                style={getIconMaskStyle(entry.overview.icon)}
+              />
+            )}
             <span className="index-copy" data-hover-blur>
               <span className="index-title pixel-text">
                 <HeadingText>{entry.title}</HeadingText>
