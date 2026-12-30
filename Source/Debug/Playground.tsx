@@ -16,7 +16,6 @@ import { usePlaygroundDrag } from './UsePlaygroundDrag.ts';
 import { ParticleRaysPanel } from './ParticleRaysPanel.tsx';
 import { useParticleRaysDebug } from './UseParticleRays.ts';
 import { ContactArtPanel } from './ContactArt.tsx';
-import { ApricotPanel } from './Apricot/Case.tsx';
 
 const ORIGINAL_WEIGHTS = [0, ...weights('Onest')];
 const PIXEL_ORIGINAL_WEIGHTS = [0, 400];
@@ -303,7 +302,6 @@ function FontPrankPreview({ onShow }: { onShow: () => void }) {
 }
 
 const designTools = [
-  { id: 'apricot', label: 'Apricot', Component: ApricotPanel },
   { id: 'typography', label: 'Typography', Component: Typography },
   { id: 'colors', label: 'Colors', Component: Colors },
   { id: 'pixel-scanner', label: 'Pixel Scanner', Component: PixelScannerPanel },
@@ -317,9 +315,7 @@ export function Playground() {
   const drag = usePlaygroundDrag();
   useParticleRaysDebug();
   const [expanded, setExpanded] = useState(false);
-  const [toolId, setToolId] = useState(() =>
-    new URLSearchParams(location.search).has('apricot') ? 'apricot' : 'typography',
-  );
+  const [toolId, setToolId] = useState('typography');
   const activeTool = designTools.find((tool) => tool.id === toolId);
 
   function toggle(event: MouseEvent<HTMLButtonElement>) {
@@ -357,7 +353,7 @@ export function Playground() {
               className="debug-playground-drag"
               role="button"
               tabIndex={0}
-              title="Drag or double-click to reset position"
+              aria-description="Drag or double-click to reset position"
               aria-label="Move Design Playground"
               onPointerDown={drag.start}
               onPointerMove={drag.move}
@@ -389,7 +385,6 @@ export function Playground() {
           onKeyDown={expanded ? undefined : drag.keyboard}
           aria-expanded={expanded}
           aria-label={expanded ? 'Collapse' : 'Expand'}
-          title={expanded ? 'Collapse Debug' : 'Expand Debug'}
           aria-controls="debug-playground-panel"
         >
           {expanded ? (

@@ -294,13 +294,13 @@ test('approved Bezdna case literals are scoped and exact', () => {
   assert.ok(violations(css.replace('400 900', '400'), preview, allowed).length);
 });
 
-// The unselected Apricot prototypes stay in Debug, with exact literals only.
+// The approved Apricot case has exact compact native-UI literals only.
 test('Apricot preview literals are scoped and exact', () => {
-  const preview = 'Source/Debug/Apricot/Case.css';
+  const preview = 'Source/Components/Apricot/Case.css';
   const css = '.ap-preview{color:#fb9f3a;font-size:23px}';
   const allowed = previewLiteralRecords(css, preview);
   assert.equal(allowed.length, 2);
   assert.deepEqual(violations(css, preview, allowed), []);
   assert.ok(violations(css.replace('#fb9f3a', '#ff392d'), preview, allowed).length);
-  assert.ok(violations(css, 'Source/Components/Apricot.css', allowed).length);
+  assert.ok(violations(css, 'Source/Debug/Apricot/Case.css', allowed).length);
 });

@@ -15,6 +15,9 @@ export default defineConfig({
           if (request.url && /^\/(?:index\.html)?(?:\?|$)/.test(request.url)) {
             request.url = request.url.replace(/^\/(?:index\.html)?/, '/Index.html');
           }
+          if (request.url && /^\/Resume\.pdf(?:\?|$)/.test(request.url)) {
+            request.url = request.url.replace(/^\/Resume\.pdf/, '/Source/Assets/Resume.pdf');
+          }
           next();
         });
       },

@@ -66,7 +66,6 @@ export function CasePlayButton({
       type="button"
       className="uq-play"
       onClick={onClick}
-      title={label}
       aria-label={label}
       data-playing={playing}
     />
@@ -307,7 +306,6 @@ export function CasePlayer({
             type="button"
             className="uq-sound"
             onClick={sound}
-            title={soundLabel}
             aria-label={soundLabel}
             data-muted={muted}
           />
@@ -325,7 +323,6 @@ export function CasePlayer({
               type="button"
               className="uq-screen"
               onClick={screen}
-              title={screenLabel}
               aria-label={screenLabel}
               data-full={full}
             />

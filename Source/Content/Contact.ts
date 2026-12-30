@@ -7,7 +7,7 @@ export const ContactChannels: readonly {
   caption: readonly [string, string];
   icon: string;
   tone: TagTone;
-  href?: string;
+  href: string;
 }[] = [
   {
     id: 'telegram',
@@ -39,5 +39,6 @@ export const ContactChannels: readonly {
     caption: ['Опыт и', 'навыки'],
     icon: 'Application',
     tone: 'green',
+    href: './Resume.pdf',
   },
 ];

@@ -1,4 +1,10 @@
 export const unorthodox = {
+  stack: [
+    { label: 'Preact', icon: 'Interface' },
+    { label: 'TypeScript', icon: 'Code' },
+    { label: 'WebSocket', icon: 'Cloud' },
+    { label: 'Vite', icon: 'Rocket' },
+  ],
   playUrl: 'https://disketaa.github.io/Unorthodox/',
   description: [
     { text: 'Многопользовательская браузерная игра', muted: false },

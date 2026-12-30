@@ -124,7 +124,8 @@ test('case blocks and optional sections render on the server', async () => {
     assert.doesNotMatch(portfolio, /wordmark-motion-viewport|data-wordmark-raster/);
     assert.equal(portfolio.match(/id="pixel-crisp"/g)?.length, 1);
     assert.match(portfolio, /<feFuncA type="discrete" tableValues="0 1"/);
-    assert.match(portfolio, /<h2 class="name pixel-text">Apricot<\/h2>/i);
+    assert.match(portfolio, /<h2><img[^>]+\/>Apricot<\/h2>/i);
+    assert.match(portfolio, /class="ap-scenario meitu-scenario-editor pixel-corner-mask-1"/);
     assert.match(portfolio, /<span class="index-title pixel-text">Apricot<\/span>/i);
     assert.doesNotMatch(portfolio, /<strong class="pixel-text"/);
     assert.match(
@@ -139,7 +140,10 @@ test('case blocks and optional sections render on the server', async () => {
       portfolio,
       /<a class="contact-button motion-color"[^>]*href="https:\/\/github\.com\/Disketaa"/,
     );
-    assert.match(portfolio, /<div class="contact-button motion-color"[^>]*aria-disabled="true"/);
+    assert.match(
+      portfolio,
+      /<a class="contact-button motion-color"[^>]*href="[^"]*Resume[^"]*\.pdf"[^>]*data-analytics-contact="resume"/i,
+    );
     assert.equal((portfolio.match(/class="contact-button motion-color"/g) ?? []).length, 4);
     assert.match(portfolio, /class="contact-art"/);
     assert.doesNotMatch(portfolio, /class="footer-meta/);

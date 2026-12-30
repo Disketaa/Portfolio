@@ -41,7 +41,6 @@ function createEntry(item: ReturnType<typeof discover>[number]): Entry {
   link.className = 'scroll-timeline-segment motion-color';
   link.href = '#' + encodeURIComponent(item.id);
   link.dataset.project = item.id;
-  link.title = item.label;
   link.setAttribute('aria-label', item.label);
   const content = document.createElement('span');
   content.className = 'scroll-timeline-content pixel-plate pixel-corner-mask-1 motion-color';

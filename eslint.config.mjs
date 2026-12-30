@@ -4,6 +4,7 @@ import hooks from 'eslint-plugin-react-hooks';
 import refresh from 'eslint-plugin-react-refresh';
 import reactPerf from 'eslint-plugin-react-perf';
 import prettier from 'eslint-config-prettier';
+import portfolio from './Tools/NoNativeTooltip.mjs';
 export default ts.config(
   {
     ignores: [
@@ -36,6 +37,16 @@ export default ts.config(
       'react-hooks/exhaustive-deps': 'error',
       'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
     },
+  },
+  {
+    files: ['Source/**/*.{ts,tsx}'],
+    plugins: { portfolio },
+    rules: { 'portfolio/no-native-tooltip': 'error' },
+  },
+  {
+    files: ['Index.html', 'Source/**/*.html'],
+    plugins: { portfolio },
+    processor: 'portfolio/html',
   },
   {
     files: ['Tools/**/*.mjs'],

@@ -29,7 +29,7 @@ const propertyKey = (decl) => context(decl) + ' | ' + decl.prop;
 const fontSheet = 'Source/Styles/Fonts.css';
 const unorthodoxSheet = 'Source/Components/Unorthodox/UnorthodoxCase.css';
 const bezdnaCaseSheet = 'Source/Components/Bezdna.css';
-const apricotPreviewSheet = 'Source/Debug/Apricot/Case.css';
+const apricotCaseSheet = 'Source/Components/Apricot/Case.css';
 const approvedFaces = {
   [fontSheet]: [
     ['Tinylorder', '400', '../Assets/Fonts/Prepared/Tinylorder.woff2', 'woff2', 'block'],
@@ -145,7 +145,7 @@ export function violations(css, source, previewValues = [], collectPreviewValues
       )
     )
       problems.push('Use a typography token');
-    if ((path === bezdnaCaseSheet || path === apricotPreviewSheet) && problems.length > before) {
+    if ((path === bezdnaCaseSheet || path === apricotCaseSheet) && problems.length > before) {
       const record = propertyKey(decl) + ' | ' + decl.value.trim().replace(/\s+/g, ' ');
       collectPreviewValues?.add(record);
       if (allowedPreviewValues.has(record)) problems.splice(before);

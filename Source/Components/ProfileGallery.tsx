@@ -27,11 +27,7 @@ function ServiceContent({ service }: { service: Service }) {
       <span className="motion-color" data-hover-blur>
         <HeadingText>{service.title}</HeadingText>
       </span>
-      <PixelTagList
-        className="profile-gallery-tag motion-color"
-        items={service.tags}
-        showTitle={false}
-      />
+      <PixelTagList className="profile-gallery-tag motion-color" items={service.tags} />
       <span className="profile-gallery-number motion-color" aria-hidden="true">
         {String(service.id).padStart(2, '0')}
       </span>

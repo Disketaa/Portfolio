@@ -288,6 +288,9 @@ export function useArtwork() {
     let timer: number | undefined;
     let bass = 0,
       high = 0;
+    let envelope = 0;
+    let rawBass = 0;
+    let rawHigh = 0;
     let previousBass = -1;
     let previousHigh = -1;
     let lastAccent = -Infinity;
@@ -298,51 +301,81 @@ export function useArtwork() {
       window.clearTimeout(release);
       release = undefined;
     }
+    function stopVisual(staticArtwork = false) {
+      window.clearInterval(timer);
+      timer = undefined;
+      clearAccent();
+      frame?.removeAttribute('data-running');
+      lastSample = bass = high = 0;
+      envelope = rawBass = rawHigh = 0;
+      previousBass = previousHigh = -1;
+      lastAccent = -Infinity;
+      if (staticArtwork)
+        for (const layer of [bassLight, light, glow, ambient])
+          layer?.style.removeProperty('opacity');
+    }
     function pulse() {
-      if (!light || !bassLight || !glow || !ambient || !analyser.current) return;
-      const { analyser: node, spectrum, bassEnd, trebleStart } = analyser.current;
-      node.getFloatFrequencyData(spectrum);
-      const low = bandLevel(spectrum, 1, bassEnd);
-      const treble = bandLevel(spectrum, trebleStart, spectrum.length, 1.6);
-      const now = performance.now();
-      const smoothing = lastSample ? 1 - Math.exp(-(now - lastSample) / 650) : 0;
-      lastSample = now;
-      bass += (low - bass) * smoothing;
-      high += (treble - high) * smoothing;
-      const bassLevel = peakLevel(low, bass);
-      const highLevel = peakLevel(treble, high);
-      const peak = Math.max(bassLevel, highLevel);
-      if (low > 0.8 && bassLevel > 0.55 && now - lastAccent >= 2400) {
-        lastAccent = now;
-        frame?.setAttribute('data-artwork-accent', '');
-        release = window.setTimeout(clearAccent, 140);
+      if (!light || !bassLight || !glow || !ambient || !analyser.current) {
+        stopVisual(true);
+        return;
       }
-      // Only touch the layers whose quantized levels changed.
+      if (!running || motion.matches) {
+        stopVisual(true);
+        return;
+      }
+      const active = !player?.paused;
+      const now = performance.now();
+      const elapsed = lastSample ? Math.min(150, now - lastSample) : 66;
+      const smoothing = 1 - Math.exp(-elapsed / 650);
+      lastSample = now;
+      envelope += ((active ? 1 : 0) - envelope) * (1 - Math.exp(-elapsed / 145));
+      if (active) {
+        const { analyser: node, spectrum, bassEnd, trebleStart } = analyser.current;
+        node.getFloatFrequencyData(spectrum);
+        const low = bandLevel(spectrum, 1, bassEnd);
+        const treble = bandLevel(spectrum, trebleStart, spectrum.length, 1.6);
+        bass += (low - bass) * smoothing;
+        high += (treble - high) * smoothing;
+        rawBass = peakLevel(low, bass);
+        rawHigh = peakLevel(treble, high);
+        if (envelope > 0.65 && low > 0.8 && rawBass > 0.55 && now - lastAccent >= 2400) {
+          lastAccent = now;
+          frame?.setAttribute('data-artwork-accent', '');
+          release = window.setTimeout(clearAccent, 140);
+        }
+      }
+      const done = !active && envelope < 0.012;
+      const amount = done ? 0 : envelope;
+      const bassLevel = Math.round(rawBass * amount * 100) / 100;
+      const highLevel = Math.round(rawHigh * amount * 100) / 100;
+      const peak = Math.max(bassLevel, highLevel);
       const previousPeak = Math.max(previousBass, previousHigh);
       if (previousBass !== bassLevel) bassLight.style.opacity = String(0.24 * bassLevel);
       if (previousHigh !== highLevel) light.style.opacity = String(0.24 * highLevel);
       previousBass = bassLevel;
       previousHigh = highLevel;
-      if (previousPeak === peak) return;
-      glow.style.opacity = String(0.24 + 0.76 * peak);
-      ambient.style.opacity = String(0.62 + 0.38 * peak);
+      if (previousPeak !== peak) {
+        glow.style.opacity = String(0.24 + 0.76 * peak);
+        ambient.style.opacity = String(0.62 + 0.38 * peak);
+      }
+      if (done) stopVisual();
     }
     function sync() {
       if (player && !player.paused) started = true;
       const active = running && !motion.matches && !player?.paused;
-      frame?.toggleAttribute('data-running', active);
       frame?.toggleAttribute('data-idle', running && !motion.matches && !started);
       if (active && analyser.current) {
+        frame?.setAttribute('data-running', '');
+        if (timer === undefined) {
+          pulse();
+          timer = window.setInterval(pulse, 66);
+        }
+      } else if (running && !motion.matches && envelope > 0) {
+        clearAccent();
+        // Keep the existing visual transitions active during release; the media pauses immediately.
         timer ??= window.setInterval(pulse, 66);
       } else {
-        window.clearInterval(timer);
-        timer = undefined;
-        clearAccent();
-        lastSample = bass = high = 0;
-        previousBass = previousHigh = -1;
-        lastAccent = -Infinity;
-        for (const layer of [bassLight, light, glow, ambient])
-          layer?.style.removeProperty('opacity');
+        stopVisual(!running || motion.matches || !started);
       }
     }
     const stop = observeStepMotion(frame, (_, ready) => {

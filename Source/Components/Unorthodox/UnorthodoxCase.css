@@ -78,10 +78,15 @@
   gap: var(--spacing-4);
 }
 
+.uq-static.chapter > .name {
+  margin-block-end: var(--spacing-5);
+}
+.uq-static > .uq-stack {
+  margin-block-end: var(--spacing-5);
+  font: var(--font-caption);
+}
+
 @media (min-width: 881px) {
-  .uq-static > .name {
-    margin-block-end: calc(var(--layout-chapter-title-after) - var(--spacing-5));
-  }
   .uq-column {
     align-self: stretch;
     grid-template-rows: auto auto 1fr;

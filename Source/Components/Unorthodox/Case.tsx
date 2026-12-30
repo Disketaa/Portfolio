@@ -104,7 +104,7 @@ function CreationStep({ name }: { name: keyof typeof unorthodox.creation }) {
           <span className="pixel-icon uq-card-icon" style={icon} aria-hidden="true" />
           {title}
         </h4>
-        <PixelTagList items={tags} tone={tone} showTitle={false} />
+        <PixelTagList items={tags} tone={tone} />
       </div>
       <p>
         {text.map((part) =>

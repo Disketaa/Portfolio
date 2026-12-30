@@ -37,6 +37,9 @@
 .ap-case .bz-brand h2 {
   font-size: min(22cqi, 144px);
 }
+.ap-case .bz-brand h2 img {
+  width: 0.86em;
+}
 .ap-case.bz .pixel-tags .pixel-tag {
   color: var(--color-foreground);
   background: color-mix(in srgb, var(--color-accent) 15%, var(--color-surface-subtle));
@@ -77,76 +80,9 @@ main #apricot.ap-case p {
   padding: 0;
   border: 0;
 }
-.ap-sequence {
-  margin-top: 24px;
-  min-width: 0;
-}
-.ap-status {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-}
-.ap-status b {
-  margin-inline-start: auto;
-  color: var(--color-accent);
-  font-weight: inherit;
-}
-.ap-actions {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-  margin-top: 12px;
-  background: repeating-linear-gradient(
-      to right,
-      var(--color-divider) 0 1px,
-      transparent 1px calc(100% / 56)
-    )
-    0 0 / 100% 7px no-repeat;
-}
-.ap-actions button {
-  cursor: pointer;
-  position: relative;
-  background: none;
-  color: var(--color-divider);
-  border: 0;
-  height: 54px;
-  padding: 0;
-}
-.ap-actions button::before {
-  content: '';
-  position: absolute;
-  inset: 20px 2px 6px;
-  background: currentcolor;
-  border-radius: 3px;
-}
-.ap-actions button[data-done] {
-  color: var(--color-accent);
-}
-.ap-actions button:is([aria-pressed='true'], :hover) {
-  color: var(--color-foreground);
-}
 
 .ap-process {
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-}
-.ap-process .ap-sequence {
-  margin-top: var(--spacing-module);
-}
-.chapter.ap-prints {
-  --color-foreground: #111113;
-  --color-background: color-mix(in srgb, #fb9f3a 20%, #fff);
-  --color-accent: #1c1c1e;
-  --color-surface-subtle: #fff;
-}
-.ap-prints .ap-background {
-  background:
-    radial-gradient(ellipse at 68% 23%, #fb9f3a82, transparent 43%), var(--color-background);
-}
-.ap-focus .ap-background {
-  background:
-    linear-gradient(90deg, #111113 8%, transparent 90%),
-    radial-gradient(circle, #fb9f3a55 1px, transparent 1.5px) 0 0 / 16px 16px,
-    #1c1c1e;
 }
 
 .ap-studio {
@@ -241,51 +177,9 @@ main #apricot.ap-case p {
 .ap-compare button[aria-pressed='true'] {
   color: #111113;
 }
-.ap-prints .ap-studio::before,
-.ap-prints .ap-studio::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 70%;
-  height: 78%;
-  background: #fff;
-  box-shadow: 0 10px 35px #11111326;
-  rotate: -10deg;
-}
-.ap-prints .ap-studio::after {
-  rotate: 9deg;
-  background: #fb9f3a;
-}
-.ap-focus .ap-studio::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(currentcolor, currentcolor) left top,
-    linear-gradient(currentcolor, currentcolor) right top,
-    linear-gradient(currentcolor, currentcolor) left bottom,
-    linear-gradient(currentcolor, currentcolor) right bottom;
-  background-size: 36px 36px;
-  background-repeat: no-repeat;
-  mask:
-    linear-gradient(black, black) content-box exclude,
-    linear-gradient(black, black);
-  padding: 3px;
-  color: var(--color-accent);
-}
 .ap-timeline .ap-studio {
   padding: 0;
   background: none;
-}
-
-@media (width >= 1101px) {
-  .ap-prints .ap-pair:first-child {
-    grid-template-columns: 1.1fr 1fr;
-  }
-  .ap-prints .ap-studio {
-    grid-area: 1/1;
-  }
 }
 
 @media (width < 1101px) {
@@ -301,6 +195,9 @@ main #apricot.ap-case p {
   }
   .ap-process > :last-child {
     grid-row: 1;
+  }
+  .ap-timeline .ap-process > :last-child {
+    grid-row: auto;
   }
   .ap-case .bz-copy {
     gap: var(--spacing-6);
@@ -318,17 +215,6 @@ main #apricot.ap-case p {
   .ap-case .pixel-tags {
     row-gap: 6px;
   }
-  .ap-status {
-    gap: var(--spacing-2);
-    flex-wrap: wrap;
-  }
-  .ap-status b {
-    order: 2;
-    flex-basis: 100%;
-  }
-  .ap-status > :last-child {
-    margin-left: auto;
-  }
   .ap-studio {
     padding: 16px;
   }
@@ -339,7 +225,8 @@ main #apricot.ap-case p {
 .ap-photo img[data-before] {
   opacity: 0;
 }
-.ap-compare::before {
+.ap-compare::before,
+.ap-compare-indicator {
   content: '';
   position: absolute;
   inset: 4px auto 4px 4px;
@@ -348,7 +235,8 @@ main #apricot.ap-case p {
   background: var(--color-project-apricot-icon-hover);
   z-index: -1;
 }
-.ap-compare:has([value='after'][aria-pressed='true'])::before {
+.ap-compare:has([value='after'][aria-pressed='true'])::before,
+.ap-compare:has([value='after'][aria-pressed='true']) .ap-compare-indicator {
   transform: translateX(100%);
 }
 .ap-viewer .ap-compare button[aria-pressed='true'],
@@ -363,57 +251,7 @@ main #apricot.ap-case p {
   background: var(--color-project-apricot-icon-hover);
 }
 
-@keyframes ap-enter {
-  from {
-    opacity: 0;
-    translate: 0 var(--spacing-5);
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-@keyframes ap-fan {
-  from {
-    rotate: 0deg;
-    scale: 0.84;
-  }
-}
-
-@keyframes ap-align {
-  from {
-    opacity: 0;
-    scale: 1.08;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .ap-case .bz-copy,
-  .ap-studio,
-  .ap-player,
-  .ap-sequence {
-    animation: ap-enter var(--motion-veil-duration) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-  .ap-studio,
-  .ap-player {
-    animation-delay: 90ms;
-  }
-  .ap-sequence {
-    animation-delay: 180ms;
-  }
-  .ap-prints .ap-studio::before,
-  .ap-prints .ap-studio::after {
-    animation: ap-fan var(--motion-startup-veil-duration) cubic-bezier(0.2, 0.8, 0.2, 1) 160ms
-      backwards;
-  }
-  .ap-focus .ap-studio::before {
-    animation: ap-align var(--motion-veil-duration) ease-out 280ms backwards;
-  }
   .ap-photo img:last-child {
     transition: opacity 320ms ease-in-out;
   }
@@ -423,16 +261,13 @@ main #apricot.ap-case p {
   .ap-photo:active div {
     transition: none;
   }
-  .ap-compare::before {
+  .ap-compare::before,
+  .ap-compare-indicator {
     transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .ap-actions button::before,
   .ap-zoom button,
   .ap-case .bz-link {
     transition: transform var(--motion-duration-fast) ease-out;
-  }
-  .ap-actions button:is(:hover, [aria-pressed='true'])::before {
-    transform: scaleY(1.18);
   }
   .ap-zoom button:enabled:hover {
     transform: scale(1.09);
@@ -617,6 +452,7 @@ main #apricot.ap-case p {
   animation: none;
 }
 .ap-scenario .ap-player {
+  position: relative;
   overflow: hidden;
   box-shadow: 0 0 0 1px #fb9f3a90;
 }
@@ -960,21 +796,18 @@ main #apricot.ap-case p {
   height: 40px;
   padding: 0 12px;
   justify-content: flex-start;
-  font-family: Geologica, 'Golos Text', sans-serif;
+  font-family: var(--text-timeline-family);
   font-size: 12px;
   font-weight: 500;
   gap: 8px;
   background: #1c1c1e;
   color: #fff9;
 }
-.ap-desktop-viewer .ap-cap .pixel-icon {
-  width: 16px;
-  height: 16px;
-  color: #fff9;
-}
 .ap-desktop-viewer .ap-photo {
   aspect-ratio: 4/3;
-  background: #111113;
+  background:
+    radial-gradient(circle at 0.5px 0.5px, #ffffff26 0.5px, transparent 0.65px) 0 0 / 8px 8px,
+    #111113;
 }
 .ap-desktop-viewer .ap-photo img {
   object-fit: contain;
@@ -984,16 +817,16 @@ main #apricot.ap-case p {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  padding: 6px 12px;
-  gap: 4px;
-  min-height: 46px;
+  padding: 4px 8px;
+  gap: 8px;
+  min-height: 48px;
 }
 .ap-desktop-viewer .ap-zoom,
 .ap-desktop-viewer .ap-compare {
-  gap: 2px;
+  gap: 4px;
   padding: 0;
   margin: 0;
-  border-radius: 4px;
+  border-radius: 0;
 }
 .ap-desktop-viewer .ap-zoom {
   font-family: Geologica, 'Golos Text', sans-serif;
@@ -1002,7 +835,7 @@ main #apricot.ap-case p {
 .ap-desktop-viewer button {
   min-width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: 0;
   font-weight: 500;
 }
 .ap-desktop-viewer .ap-zoom button:first-child,
@@ -1010,6 +843,7 @@ main #apricot.ap-case p {
   font-size: 20px;
 }
 .ap-desktop-viewer .ap-zoom button:nth-child(2) {
+  font-family: var(--text-timeline-family);
   min-width: 52px;
   font-variant-numeric: tabular-nums;
   display: inline-flex;
@@ -1018,21 +852,30 @@ main #apricot.ap-case p {
   gap: 4px;
 }
 .ap-desktop-viewer .ap-compare {
-  flex: 0 1 152px;
+  flex: 0 1 136px;
   padding: 2px;
+  background: transparent;
 }
 .ap-desktop-viewer .ap-compare::before {
+  display: none;
+}
+.ap-desktop-viewer .ap-compare-indicator {
   inset: 2px auto 2px 2px;
-  width: calc(50% - 2px);
-  border-radius: 2px;
+  width: calc(50% - 4px);
+  border-radius: 0;
+}
+.ap-desktop-viewer .ap-compare:has([value='after'][aria-pressed='true']) .ap-compare-indicator {
+  transform: translateX(calc(100% + 4px));
 }
 .ap-desktop-viewer .ap-compare button {
+  height: 28px;
+  font-family: var(--text-timeline-family);
   font-size: 12px;
 }
 
 @media (width <= 400px) {
   .ap-desktop-viewer .ap-viewer-tools {
-    padding: 4px 6px;
+    padding: 4px 8px;
   }
   .ap-desktop-viewer .ap-compare {
     flex-basis: 116px;
@@ -1043,11 +886,6 @@ main #apricot.ap-case p {
   .ap-desktop-viewer .ap-photo {
     aspect-ratio: 1/1;
   }
-}
-
-.ap-desktop-viewer .ap-zoom button:nth-child(2) .pixel-icon {
-  width: 12px;
-  height: 12px;
 }
 
 .ap-window-dots {
@@ -1087,4 +925,355 @@ main #apricot.ap-case p {
 }
 .ap-window-dots i:nth-child(3) {
   background: #76a878;
+}
+
+.ap-desktop-viewer .ap-zoom button:enabled:hover,
+.ap-desktop-viewer button:enabled:active {
+  transform: none;
+}
+.ap-desktop-viewer button:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.ap-desktop-viewer button:enabled:not([aria-pressed='true']):hover {
+  background-color: #ffffff0d;
+  border: none;
+}
+.ap-desktop-viewer button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px #fff9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-desktop-viewer button {
+    transition: background-color 160ms ease;
+  }
+}
+
+/* Segment corners: outer edge only; the center join is intentionally square. */
+.ap-desktop-viewer .ap-compare button[value='before'],
+.ap-desktop-viewer .ap-compare:has([value='before'][aria-pressed='true']) .ap-compare-indicator {
+  clip-path: polygon(
+    0 var(--pixel-corner-block),
+    var(--pixel-corner-block) var(--pixel-corner-block),
+    var(--pixel-corner-block) 0,
+    100% 0,
+    100% 100%,
+    var(--pixel-corner-block) 100%,
+    var(--pixel-corner-block) calc(100% - var(--pixel-corner-block)),
+    0 calc(100% - var(--pixel-corner-block))
+  );
+}
+.ap-desktop-viewer .ap-compare button[value='after'],
+.ap-desktop-viewer .ap-compare:has([value='after'][aria-pressed='true']) .ap-compare-indicator {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--pixel-corner-block-right)) 0,
+    calc(100% - var(--pixel-corner-block-right)) var(--pixel-corner-block-right),
+    100% var(--pixel-corner-block-right),
+    100% calc(100% - var(--pixel-corner-block-right)),
+    calc(100% - var(--pixel-corner-block-right)) calc(100% - var(--pixel-corner-block-right)),
+    calc(100% - var(--pixel-corner-block-right)) 100%,
+    0 100%
+  );
+}
+
+.ap-desktop-viewer .ap-photo,
+.ap-desktop-viewer .ap-photo:active {
+  cursor: pointer;
+}
+.ap-desktop-viewer .ap-photo[data-dragging] {
+  cursor: move;
+}
+
+.ap-desktop-viewer .ap-photo:not([data-zoomed]) {
+  touch-action: pan-y;
+}
+
+.ap-story .bz-lead > p,
+.ap-timeline .ap-process p {
+  color: var(--color-text-secondary);
+  font-style: normal;
+}
+.ap-story p em {
+  color: var(--color-accent);
+  font-style: italic;
+  font-synthesis: style;
+}
+
+.ap-timeline .ap-process .section-divider {
+  margin-top: var(--spacing-4);
+}
+.ap-test-metrics {
+  margin: var(--spacing-4) 0 0;
+  display: grid;
+  gap: var(--spacing-2);
+}
+.ap-test-metrics figcaption {
+  font: var(--font-caption);
+  color: var(--color-text-secondary);
+}
+.ap-test-metrics .activity-metrics {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-unit);
+}
+.ap-test-metrics .activity-metric {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-unit);
+  padding: var(--spacing-3);
+  background: color-mix(in srgb, var(--color-surface-subtle) 72%, transparent);
+  border: 0;
+}
+.ap-test-metrics .activity-metric dt {
+  font-family: 'Golos Text', sans-serif;
+  font-weight: 500;
+  font-size: clamp(14px, 1.15vw, 17px);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+.ap-test-metrics .activity-metric-value {
+  font-size: clamp(18px, 1.9vw, 28px);
+  text-align: right;
+  white-space: nowrap;
+}
+.ap-metric-row {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.ap-metric-track {
+  flex: 1;
+  position: relative;
+  height: var(--spacing-unit);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+}
+.ap-metric-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  height: 100%;
+  width: 53.24%;
+  background: var(--color-accent);
+}
+.ap-metric-rate {
+  flex: 0 0 calc(var(--spacing-26) + var(--spacing-2));
+  text-align: right;
+  font: var(--font-caption);
+  color: var(--color-foreground);
+  white-space: nowrap;
+}
+.ap-metric-confirmed .ap-metric-fill {
+  width: 100%;
+}
+.ap-metric-time[data-manual] .activity-metric-value {
+  color: var(--color-text-secondary);
+}
+.ap-metric-time[data-manual] .ap-metric-fill {
+  width: 100%;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-foreground) 44%, transparent) 75%,
+    color-mix(in srgb, var(--color-foreground) 22%, transparent) 75%
+  );
+}
+
+.ap-test-metrics .ap-glyph {
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  color: var(--color-accent);
+}
+.ap-metric-time[data-manual] .ap-glyph {
+  color: var(--color-text-secondary);
+}
+
+@media (width >= 1101px) {
+  .ap-timeline .ap-process {
+    align-items: stretch;
+  }
+  .ap-timeline .ap-process > :last-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .ap-test-metrics {
+    margin-top: auto;
+    padding-top: var(--spacing-4);
+  }
+}
+
+@keyframes ap-metric-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-metric-fill {
+    transform-origin: left;
+  }
+  .ap-test-metrics:not([data-count-played]) .ap-metric-fill {
+    transform: scaleX(0);
+  }
+  .ap-test-metrics[data-count-played]:not([data-count-complete]) .ap-metric-fill {
+    animation: ap-metric-fill calc(2 * var(--motion-counter-half-duration)) ease-out both;
+  }
+}
+
+.ap-test-metrics .activity-metric::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--color-accent);
+  opacity: 0;
+}
+
+@keyframes ap-metrics-breathe {
+  0%,
+  21%,
+  100% {
+    opacity: 0;
+  }
+  10.5% {
+    opacity: 0.05;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-test-metrics .activity-metric::before {
+    animation: ap-metrics-breathe 5.6s ease-in-out infinite paused;
+  }
+  .ap-test-metrics .activity-metric:nth-child(2)::before {
+    animation-delay: 1.2s;
+  }
+  .ap-test-metrics .activity-metric:nth-child(3)::before {
+    animation-delay: 2.4s;
+  }
+  .ap-test-metrics[data-count-visible][data-count-complete] .activity-metric::before {
+    will-change: opacity;
+    animation-play-state: running;
+  }
+}
+
+.ap-benefits {
+  margin: var(--spacing-4) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--spacing-2);
+  color: var(--color-accent);
+  font-synthesis: style;
+  font:
+    italic 500 clamp(14px, 1.1vw, 18px)/1.35 'Golos Text',
+    sans-serif;
+}
+.ap-benefits li {
+  display: grid;
+  grid-template-columns: var(--spacing-4) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-2);
+}
+.ap-benefits .ap-glyph {
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  margin-top: var(--spacing-unit);
+  color: var(--color-accent);
+}
+
+.ap-gesture-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  font-family: Geologica, sans-serif;
+}
+
+.ap-gesture-ghost,
+.ap-gesture-connector {
+  opacity: 0;
+}
+
+.ap-gesture-ghost[data-ghost='visible'] {
+  opacity: 0.35;
+}
+
+.ap-gesture-connector[data-ghost='visible'] {
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-gesture-ghost:not([data-ghost='hidden']),
+  .ap-gesture-connector:not([data-ghost='hidden']) {
+    transition: opacity 220ms ease-in-out;
+  }
+
+  .ap-gesture-connector:not([data-ghost='hidden']) {
+    animation: ap-gesture-dash 600ms linear infinite;
+  }
+
+  .ap-gesture-reveal[data-ghost='visible'] {
+    animation: ap-gesture-reveal 260ms ease-out both;
+  }
+
+  .ap-gesture-arrival[data-ghost='visible'] {
+    animation: ap-gesture-arrival 260ms ease-out 260ms forwards;
+  }
+}
+
+.ap-gesture-arrival {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ap-gesture-reveal {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@keyframes ap-gesture-reveal {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ap-gesture-arrival {
+  from {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes ap-gesture-dash {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-scenario:not([data-on-screen])
+    :is(.ap-gesture-connector, .ap-gesture-reveal, .ap-gesture-arrival, .macro-timeline__playhead) {
+    animation-play-state: paused;
+  }
 }

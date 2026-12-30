@@ -23,12 +23,10 @@ export function PixelTagList({
   items,
   className,
   tone,
-  showTitle = true,
 }: {
   items: readonly PixelTagItem[];
   className?: string;
   tone?: TagTone;
-  showTitle?: boolean;
 }) {
   return (
     <span
@@ -37,12 +35,7 @@ export function PixelTagList({
       style={getTagToneStyle(tone)}
     >
       {items.map(({ label, icon }) => (
-        <span
-          className="pixel-tag pixel-plate pixel-corner-mask-1"
-          key={label}
-          style={corners}
-          title={showTitle ? label : undefined}
-        >
+        <span className="pixel-tag pixel-plate pixel-corner-mask-1" key={label} style={corners}>
           {icon && <PixelTagIcon icon={icon} />}
           <span className="pixel-tag-text">{label}</span>
         </span>

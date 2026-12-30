@@ -34,6 +34,7 @@ try {
   // Stable crawler-facing files are deliberately not imported by the application.
   for (const [source, output] of [
     ['Assets/SocialPreview.png', 'SocialPreview.png'],
+    ['Assets/Resume.pdf', 'Resume.pdf'],
     ['Content/Robots.txt', 'robots.txt'],
     ['Content/Sitemap.xml', 'sitemap.xml'],
   ]) {

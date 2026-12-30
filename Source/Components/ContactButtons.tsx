@@ -70,9 +70,9 @@ export function ContactButtons() {
           </>
         );
         const style = getTagToneStyle(tone);
-        const external = href?.startsWith('https:');
+        const external = href.startsWith('https:') || id === 'resume';
         const className = 'contact-button motion-color';
-        return href ? (
+        return (
           <a
             key={id}
             className={className}
@@ -85,16 +85,6 @@ export function ContactButtons() {
           >
             {body}
           </a>
-        ) : (
-          <div
-            key={id}
-            className={className}
-            style={style}
-            aria-disabled="true"
-            title="Адрес пока не задан"
-          >
-            {body}
-          </div>
         );
       })}
     </div>

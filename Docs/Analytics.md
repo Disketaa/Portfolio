@@ -8,7 +8,7 @@ Umami Cloud was selected by the owner for the GitHub Pages portfolio. The public
 - `case_view`: each project heading visible at least 50% for 750 ms, once per page; property `case`.
 - `scroll_depth`: 25, 50, 75 and 100 percent reached once per page; property `percent`. Passive scroll handler, bounded timeout, no continuous animation loop.
 - `video_play` and `video_finish`: once per actual video element within a project, using case slug and video ordinal. No media URLs or text from the visitor.
-- `contact_click`: active contact links only, with the stable channel ID. The disabled resume tile does not count until it has a real link.
+- `contact_click`: active contact links only, with the stable channel ID. The resume tile is an active link as of the approved public release.
 
 - `font_prank`: `shown`, `changed`, `restored`, `dismissed` (including ignored notifications), once per action per document, with a single `action` property. No tracking of font choice or text.
 
@@ -24,6 +24,6 @@ The production hostname and path are now disketaa.ru and /; the website ID is un
 
 ## Verification
 
-The 2026-12-26 Playwright Edge production route used the actual fetched Umami SDK (9,727 bytes) with all ingestion requests intercepted: valid pageview, case view, scroll milestones, contact event and synthetic video play/finish payloads. Unknown query data and hash were absent; debug, persisted opt-out and localhost did not load the SDK. No synthetic traffic was sent to the account. The videos are not populated yet; actual playback remains to be verified with case media.
+The 2026-12-26 Playwright Edge production route used the actual fetched Umami SDK (9,727 bytes) with all ingestion requests intercepted: valid pageview, case view, scroll milestones, contact event and synthetic video play/finish payloads. Unknown query data and hash were absent; debug, persisted opt-out and localhost did not load the SDK. No synthetic traffic was sent to the account. Production case playback and ordinary tagged release visits are checked separately; request delivery is not proof of dashboard ingestion.
 
 References: [tracker configuration](https://docs.umami.is/docs/tracker-configuration), [tracker functions](https://docs.umami.is/docs/tracker-functions), [exclude own visits](https://docs.umami.is/docs/exclude-my-own-visits).

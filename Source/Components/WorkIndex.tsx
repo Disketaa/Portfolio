@@ -43,7 +43,7 @@ export function WorkIndex() {
                   icon: tagIcons[label] ?? label,
                 }))}
               />
-              <time dateTime={entry.overview.createdAt} title={fullDate} aria-label={fullDate}>
+              <time dateTime={entry.overview.createdAt} aria-label={fullDate}>
                 <PixelTagIcon icon="Clock" />
                 <span className="index-date-full" aria-hidden="true">
                   {fullDate}

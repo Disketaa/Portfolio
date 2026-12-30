@@ -1377,9 +1377,6 @@ main #bezdna.bz p {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bz-deck[data-live] .bz-window svg {
-    animation: bz-turn 4s linear infinite;
-  }
   .bz-deck[data-live] .bz-meters i {
     transition: scale 105ms linear;
   }
@@ -1408,12 +1405,6 @@ main #bezdna.bz p {
   .bz-deck[data-live] :is(.bz-channel[data-peak] small, .bz-cassette[data-peak]),
   .case-peak-label[data-peak] {
     transition-duration: 95ms;
-  }
-}
-
-@keyframes bz-turn {
-  to {
-    rotate: 1turn;
   }
 }
 

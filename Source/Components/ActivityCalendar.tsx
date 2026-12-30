@@ -254,7 +254,6 @@ export function ActivityCalendar({ days }: ChartProps) {
                   data-level={intensity(day.count, peak)}
                   data-activity-index={index}
                   aria-label={dayLabel(day)}
-                  title={dayLabel(day)}
                   data-selected={selected === index || undefined}
                   tabIndex={tabStop === index ? 0 : -1}
                   onFocus={focus}

@@ -84,7 +84,7 @@ function Control({
 }) {
   const mask = useMemo(() => ({ maskImage: 'url(' + JSON.stringify(icon) + ')' }), [icon]);
   return (
-    <button type="button" aria-label={label} aria-pressed={pressed} onClick={action} title={label}>
+    <button type="button" aria-label={label} aria-pressed={pressed} onClick={action}>
       <i aria-hidden="true" style={mask} />
     </button>
   );

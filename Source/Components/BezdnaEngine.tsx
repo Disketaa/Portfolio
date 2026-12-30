@@ -102,17 +102,29 @@ function Tape({ cover }: Cover) {
   const [live, setLive] = useState(false);
   const playing = cover?.playing;
   const readBands = cover?.readBands;
+  const control = useRef<{
+    active: boolean;
+    playing: boolean;
+    readBands: CoverTheme['readBands'] | undefined;
+    sync?: () => void;
+  }>({ active: false, playing: false, readBands: undefined });
+  useEffect(() => {
+    control.current.active = active;
+    control.current.playing = Boolean(playing);
+    control.current.readBands = readBands;
+    control.current.sync?.();
+  }, [active, playing, readBands]);
   useEffect(() => {
     const deck = ref.current;
-    if (!active || !playing || !readBands || !deck) {
-      setLive(false);
-      return;
-    }
+    if (!deck) return;
+    const runtime = control.current;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const shell = deck.querySelector('.bz-cassette');
     const reels = deck.querySelectorAll('.bz-window svg');
     let reelAnimations: Animation[] = [];
-    let reelRate = 1;
+    let reelRate = 0;
+    let envelope = 0;
+    let initialized = false;
     const lights = deck.querySelectorAll<HTMLElement>('.bz-reflections i');
     const stripes = deck.querySelectorAll<HTMLElement>('.bz-ribbons i');
     const channels = Array.from(deck.querySelectorAll<HTMLElement>('.bz-meters i'), (bar, i) => ({
@@ -122,70 +134,140 @@ function Tape({ cover }: Cover) {
       stripe: stripes[i],
       average: 0,
       peak: -Infinity,
+      level: 0,
+      intensity: 0,
     }));
     let timer: number | undefined;
     let accent = -Infinity;
     let last = 0;
-    function refresh() {
-      const levels = readBands?.();
-      if (!levels?.length) return;
-      const now = performance.now();
-      const elapsed = last ? now - last : 40;
-      const weight = last ? 1 - Math.exp(-elapsed / 640) : 1;
-      const bass = 1 - Math.exp(-3.2 * (levels[0] ?? 0));
-      reelRate += (1 + bass * 2.5 - reelRate) * (1 - Math.exp(-elapsed / 120));
-      if (!reelAnimations.length)
-        reelAnimations = Array.from(reels).flatMap((reel) => reel.getAnimations());
-      for (const animation of reelAnimations) animation.updatePlaybackRate(reelRate);
-      last = now;
-      let strongest = 0;
-      channels.forEach((channel, i) => {
-        const { bar, label, light, stripe } = channel;
-        // Compress only the display scale. Detect transients against each band's own baseline.
-        const level = 1 - Math.exp(-3.2 * (levels[i] ?? 0));
-        channel.average += (level - channel.average) * weight;
-        const rise = level - channel.average;
-        if (level > 0.34 && rise > 0.13 && now - channel.peak > 400) channel.peak = now;
-        const peak = now - channel.peak < 120;
-        if (peak) strongest = Math.max(strongest, rise);
-        label?.toggleAttribute('data-peak', peak);
-        const intensity = Math.min(1, level * 0.8 + Math.max(0, rise) * 1.5);
-        bar.style.scale = level.toFixed(3) + ' 1';
-        if (light) light.style.opacity = (intensity * 0.65).toFixed(2);
-        if (stripe) stripe.style.opacity = (0.54 + intensity * 0.46).toFixed(2);
-      });
-      if (strongest > 0.22 && now - accent > 1150) accent = now;
-      shell?.toggleAttribute('data-peak', now - accent < 120);
-    }
-    function clear() {
-      window.clearInterval(timer);
-      shell?.removeAttribute('data-peak');
-      channels.forEach(({ bar, label, light, stripe }) => {
-        label?.removeAttribute('data-peak');
-        bar.style.removeProperty('scale');
-        light?.style.removeProperty('opacity');
-        stripe?.style.removeProperty('opacity');
-      });
-      reelAnimations = [];
-      reelRate = 1;
-      last = 0;
-    }
-    function sync() {
-      clear();
-      const enabled = !motion.matches && readBands?.().length === bands.length;
-      setLive(enabled);
-      if (enabled) {
-        refresh();
-        timer = window.setInterval(refresh, 40);
+    function freezeReels() {
+      for (const animation of reelAnimations) {
+        animation.pause();
+        animation.updatePlaybackRate(0);
       }
     }
+    function render() {
+      for (const channel of channels) {
+        channel.bar.style.scale = (channel.level * envelope).toFixed(3) + ' 1';
+        if (channel.light)
+          channel.light.style.opacity = (channel.intensity * envelope * 0.65).toFixed(2);
+        if (channel.stripe)
+          channel.stripe.style.opacity = (0.54 + channel.intensity * envelope * 0.46).toFixed(2);
+      }
+    }
+    function stopTimer() {
+      window.clearInterval(timer);
+      timer = undefined;
+      last = 0;
+    }
+    function clearPeaks() {
+      shell?.removeAttribute('data-peak');
+      for (const channel of channels) {
+        channel.label?.removeAttribute('data-peak');
+        channel.peak = -Infinity;
+      }
+    }
+    function halt(staticExample = false) {
+      stopTimer();
+      clearPeaks();
+      envelope = reelRate = 0;
+      freezeReels();
+      if (staticExample) {
+        for (const { bar, light, stripe } of channels) {
+          bar.style.removeProperty('scale');
+          light?.style.removeProperty('opacity');
+          stripe?.style.removeProperty('opacity');
+        }
+        setLive(false);
+      } else if (initialized) {
+        render();
+        setLive(true);
+      }
+    }
+    function startReels() {
+      if (!reelAnimations.length) {
+        reelAnimations = Array.from(reels, (reel) => {
+          const animation = reel.animate([{ rotate: '0turn' }, { rotate: '1turn' }], {
+            duration: 4000,
+            iterations: Infinity,
+          });
+          animation.pause();
+          animation.currentTime = 0;
+          animation.updatePlaybackRate(0);
+          return animation;
+        });
+      }
+      for (const animation of reelAnimations) {
+        if (animation.playState === 'paused') animation.play();
+        animation.updatePlaybackRate(reelRate);
+      }
+    }
+    function refresh() {
+      if (!runtime.active || motion.matches) {
+        halt(motion.matches);
+        return;
+      }
+      const levels = runtime.playing ? runtime.readBands?.() : undefined;
+      const reading = levels?.length === bands.length;
+      const now = performance.now();
+      const elapsed = last ? Math.min(120, now - last) : 40;
+      last = now;
+      const weight = 1 - Math.exp(-elapsed / 640);
+      envelope += ((reading ? 1 : 0) - envelope) * (1 - Math.exp(-elapsed / 135));
+      const bass = reading ? 1 - Math.exp(-3.2 * (levels[0] ?? 0)) : 0;
+      const desiredRate = reading ? 1 + bass * 2.5 : 0;
+      reelRate += (desiredRate - reelRate) * (1 - Math.exp(-elapsed / (reading ? 150 : 115)));
+      if (reading && !initialized) {
+        initialized = true;
+        setLive(true);
+      }
+      if (reading || reelRate > 0.015) startReels();
+      let strongest = 0;
+      channels.forEach((channel, i) => {
+        if (reading) {
+          const level = 1 - Math.exp(-3.2 * (levels[i] ?? 0));
+          channel.average += (level - channel.average) * weight;
+          const rise = level - channel.average;
+          if (level > 0.34 && rise > 0.13 && now - channel.peak > 400) channel.peak = now;
+          const peak = now - channel.peak < 120;
+          if (peak) strongest = Math.max(strongest, rise);
+          channel.label?.toggleAttribute('data-peak', peak);
+          channel.level = level;
+          channel.intensity = Math.min(1, level * 0.8 + Math.max(0, rise) * 1.5);
+        } else {
+          channel.label?.removeAttribute('data-peak');
+        }
+      });
+      if (strongest > 0.22 && now - accent > 1150) accent = now;
+      shell?.toggleAttribute('data-peak', reading && now - accent < 120);
+      if (initialized) render();
+      if (!reading && envelope < 0.012 && reelRate < 0.015) halt();
+    }
+    function sync() {
+      if (!runtime.active || motion.matches) {
+        halt(motion.matches);
+        return;
+      }
+      if (runtime.playing || (initialized && (envelope > 0 || reelRate > 0))) {
+        if (initialized) setLive(true);
+        if (timer === undefined) {
+          refresh();
+          if (runtime.playing || envelope > 0 || reelRate > 0)
+            timer = window.setInterval(refresh, 40);
+        }
+      }
+    }
+    runtime.sync = sync;
     sync();
     motion.addEventListener('change', sync);
     return () => {
-      clear();
+      stopTimer();
+      clearPeaks();
+      for (const animation of reelAnimations) animation.cancel();
       motion.removeEventListener('change', sync);
+      delete runtime.sync;
     };
-  }, [active, playing, readBands, ref]);
+  }, [ref]);
   return (
     <div
       className="bz-deck"
@@ -219,7 +301,7 @@ function Tape({ cover }: Cover) {
               {playing ? 'Пауза' : 'Слушать'}
             </button>
           )}
-          <small>{live ? 'В эфире · Web Audio' : 'Пример уровней'}</small>
+          <small>{live ? (playing ? 'В эфире · Web Audio' : 'Пауза') : 'Пример уровней'}</small>
         </div>
       </div>
     </div>
