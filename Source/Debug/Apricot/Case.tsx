@@ -1,5 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { MouseEvent, SyntheticEvent } from 'react';
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent,
+  PointerEvent as ReactPointerEvent,
+  SyntheticEvent,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { getIconMaskStyle } from '../../Components/IconAssets.ts';
 import { CasePlayButton } from '../../Components/CasePlayer.tsx';
@@ -11,6 +16,9 @@ import logo from './Logo.png';
 import portrait from './Portrait.jpg';
 import result from './Result.jpg';
 import recording from './Scenario.mp4';
+import editorClip from './MeituEditor.mp4';
+import { StudioKnob } from './StudioKnob.tsx';
+import studioIcons from './StudioIcons.svg';
 import './Case.css';
 
 const variants = [
@@ -30,9 +38,9 @@ const steps = [
   'Авто',
   'Параметры',
   'Лицо',
-  'Сила ретуши',
+  'Интенсивность лица',
   'Образы',
-  'Сила образа',
+  'Интенсивность образа',
   'Консилер',
   'Сила консилера',
   'Текстура',
@@ -41,13 +49,50 @@ const steps = [
   'Молочный тон',
   'Применить',
 ];
+// Recorded gestures in the original 374 × 805 Meitu viewport; the case clip devotes one second to each step.
+const gestures = [
+  'Клик · X 343 · Y 738',
+  'Клик · X 157 · Y 736',
+  'Свайп · X 38 Y 589 → X 301 Y 592 · 300 мс',
+  'Клик · X 55 · Y 589',
+  'Свайп · X 122 Y 540 → X 348 Y 543 · 300 мс',
+  'Клик · X 195 · Y 588',
+  'Свайп · X 155 Y 544 → X 192 Y 543 · 300 мс',
+  'Клик · X 265 · Y 587',
+  'Свайп · X 173 Y 545 → X 352 Y 542 · 300 мс',
+  'Клик · X 224 · Y 584',
+  'Свайп · X 89 Y 543 → X 351 Y 543 · 300 мс',
+  'Клик · X 335 · Y 588',
+  'Свайп · X 155 Y 545 → X 198 Y 545 · 300 мс',
+  'Клик · X 354 · Y 773',
+] as const;
 const number = (value: number) => String(value).padStart(2, '0');
 
 function Icon({ name }: { name: string }) {
   return <span className="pixel-icon" style={getIconMaskStyle(name)} aria-hidden="true" />;
 }
 
-function Phone() {
+function StudioGlyph({
+  name,
+}: {
+  name: 'ArrowLeft' | 'Aperture' | 'Palette' | 'Pencil' | 'Info' | 'X';
+}) {
+  return (
+    <svg
+      className="ap-glyph"
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <use href={studioIcons + '#' + name} />
+    </svg>
+  );
+}
+function PhotoViewer({ desktop = false }: { desktop?: boolean }) {
   const area = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const [after, setAfter] = useState(true);
@@ -71,10 +116,14 @@ function Phone() {
     }
     const apply = (factor: number, dx = 0, dy = 0, px = 0, py = 0) => {
       const next = Math.max(1, Math.min(5, z * factor));
-      const limit = (v: number, size: number) =>
-        Math.sign(v) * Math.min(Math.abs(v), (size * (next - 1)) / 2);
-      x = limit(((x - px) * next) / z + px + dx, el.clientWidth);
-      y = limit(((y - py) * next) / z + py + dy, el.clientHeight);
+      const viewWidth = el.clientWidth,
+        viewHeight = el.clientHeight;
+      const imageWidth = Math.min(viewWidth, (viewHeight * 4) / 5),
+        imageHeight = Math.min(viewHeight, (viewWidth * 5) / 4);
+      const limit = (v: number, size: number, imageSize: number) =>
+        Math.sign(v) * Math.min(Math.abs(v), Math.max(0, (imageSize * next - size) / 2));
+      x = limit(((x - px) * next) / z + px + dx, viewWidth, imageWidth);
+      y = limit(((y - py) * next) / z + py + dy, viewHeight, imageHeight);
       z = next;
       image.style.transform = `translate(${String(x)}px,${String(y)}px) scale(${String(z)})`;
       setPercent(Math.round(z * 100));
@@ -140,10 +189,17 @@ function Phone() {
   }
   return (
     <div className="ap-studio">
-      <div className="ap-phone">
+      <div className={desktop ? 'ap-viewer ap-desktop-viewer pixel-corner-mask-1' : 'ap-viewer'}>
         <div className="ap-cap mono">
-          <img src={logo} alt="" width="24" height="24" />
+          {!desktop && <img src={logo} alt="" width="24" height="24" />}
           Молочный тон
+          {desktop && (
+            <span className="ap-window-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
         </div>
         <div className="ap-photo" ref={area} onDoubleClick={reset}>
           <div ref={layer}>
@@ -151,36 +207,44 @@ function Phone() {
             <img src={result} draggable={false} alt="" data-before={!after || undefined} />
           </div>
         </div>
-        <div className="ap-zoom mono">
-          <button
-            type="button"
-            aria-label="Уменьшить"
-            value="0.8"
-            disabled={percent === 100}
-            onClick={scale}
-          >
-            −
-          </button>
-          <button type="button" aria-label="Сбросить масштаб" onClick={reset}>
-            {percent}%
-          </button>
-          <button
-            type="button"
-            aria-label="Приблизить"
-            value="1.25"
-            disabled={percent === 500}
-            onClick={scale}
-          >
-            +
-          </button>
-        </div>
-        <div className="ap-compare">
-          <button type="button" value="before" aria-pressed={!after} onClick={compare}>
-            До
-          </button>
-          <button type="button" value="after" aria-pressed={after} onClick={compare}>
-            После
-          </button>
+        <div className={desktop ? 'ap-viewer-tools' : undefined}>
+          <div className="ap-zoom mono">
+            <button
+              type="button"
+              aria-label="Уменьшить"
+              value="0.8"
+              disabled={percent === 100}
+              onClick={scale}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              aria-label="Сбросить масштаб"
+              title="Вписать фото"
+              onClick={reset}
+            >
+              {desktop && <Icon name="ExitFullscreen" />}
+              {percent}%
+            </button>
+            <button
+              type="button"
+              aria-label="Приблизить"
+              value="1.25"
+              disabled={percent === 500}
+              onClick={scale}
+            >
+              +
+            </button>
+          </div>
+          <div className="ap-compare">
+            <button type="button" value="before" aria-pressed={!after} onClick={compare}>
+              До
+            </button>
+            <button type="button" value="after" aria-pressed={after} onClick={compare}>
+              После
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -191,10 +255,16 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
   const video = useRef<HTMLVideoElement>(null);
   const playhead = useRef<HTMLSpanElement>(null);
   const actionLabel = useRef<HTMLElement>(null);
-  const [time, setTime] = useState(0);
+  const rows = useRef<HTMLOListElement>(null);
+  const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const step = Math.min(steps.length - 1, Math.floor(time));
+  const [finished, setFinished] = useState(false);
+  const naturalEnd = useRef(false);
+  const hybrid = variant === 'timeline';
   const previousStep = useRef(step);
+  const currentStep = useRef(step);
+  const drag = useRef<{ id: number; resume: boolean } | null>(null);
 
   useLayoutEffect(() => {
     const player = video.current;
@@ -209,6 +279,19 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
         Number.isFinite(player.duration) && player.duration > 0
           ? Math.max(0, Math.min(1, player.currentTime / player.duration))
           : 0;
+      const t = player.currentTime;
+      const index = Math.min(steps.length - 1, Math.floor(t));
+      if (index !== currentStep.current) {
+        currentStep.current = index;
+        setStep(index);
+      }
+      if (rows.current) {
+        const stamp = t.toFixed(1);
+        if (marker.getAttribute('aria-valuenow') !== stamp)
+          marker.setAttribute('aria-valuenow', stamp);
+        const bar = rows.current.children[index]?.querySelector<HTMLElement>('.ap-row-progress');
+        if (bar) bar.style.transform = `scaleX(${String(t >= steps.length ? 1 : t % 1)})`;
+      }
       marker.style.transform = `translateX(${String(progress * width)}px)`;
     }
     function stop() {
@@ -248,9 +331,45 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
   }, []);
 
   useLayoutEffect(() => {
+    const list = rows.current;
+    if (!playing || !list) return;
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey) return;
+      event.preventDefault();
+      const unit =
+        event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? 16
+          : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+            ? window.innerHeight
+            : 1;
+      window.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
+    }
+    list.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      list.removeEventListener('wheel', wheel);
+    };
+  }, [playing]);
+
+  useLayoutEffect(() => {
+    const list = rows.current;
+    const active = list?.children[step];
+    if (list && active instanceof HTMLElement) {
+      const bottom = active.offsetTop + active.offsetHeight;
+      if (bottom > list.scrollTop + list.clientHeight || active.offsetTop < list.scrollTop) {
+        const glide =
+          !video.current?.paused &&
+          Math.abs(previousStep.current - step) === 1 &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        list.scrollTo({
+          top: Math.max(0, bottom - list.clientHeight),
+          behavior: glide ? 'smooth' : 'instant',
+        });
+      }
+    }
     const label = actionLabel.current;
-    if (!label || previousStep.current === step) return;
+    if (previousStep.current === step) return;
     previousStep.current = step;
+    if (!label) return;
     label.setAttribute('data-peak', '');
     const timer = window.setTimeout(() => {
       label.removeAttribute('data-peak');
@@ -272,19 +391,104 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
   function toggle() {
     const player = video.current;
     if (!player) return;
-    if (player.paused) void player.play();
-    else player.pause();
-  }
-  function updateTime(event: SyntheticEvent<HTMLVideoElement>) {
-    setTime(event.currentTarget.currentTime);
+    if (player.paused) {
+      if (player.ended) player.currentTime = 0;
+      void player.play();
+    } else player.pause();
   }
   function updatePlaying(event: SyntheticEvent<HTMLVideoElement>) {
-    setPlaying(!event.currentTarget.paused);
+    const player = event.currentTarget;
+    if (event.type === 'play') {
+      naturalEnd.current = true;
+      setFinished(false);
+    } else if (event.type === 'ended') {
+      setFinished(naturalEnd.current);
+      naturalEnd.current = false;
+    } else if (!player.ended) {
+      naturalEnd.current = false;
+    }
+    setPlaying(!player.paused);
+  }
+  function updateSeeking(event: SyntheticEvent<HTMLVideoElement>) {
+    setFinished(false);
+    if (
+      event.currentTarget.currentTime >= event.currentTarget.duration ||
+      event.currentTarget.paused
+    )
+      naturalEnd.current = false;
+  }
+  function scrub(event: ReactPointerEvent<HTMLDivElement>) {
+    if (drag.current?.id !== event.pointerId) return;
+    const player = video.current;
+    const track = event.currentTarget.getBoundingClientRect();
+    if (!player || !Number.isFinite(player.duration)) return;
+    const progress = Math.max(
+      0,
+      Math.min(
+        1,
+        (event.clientX - track.left) /
+          Math.max(1, track.width - (playhead.current?.offsetWidth ?? 0)),
+      ),
+    );
+    player.currentTime = progress * player.duration;
+  }
+  function grab(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 || !event.isPrimary || drag.current || !video.current) return;
+    event.preventDefault();
+    drag.current = { id: event.pointerId, resume: !video.current.paused };
+    event.currentTarget.dataset.dragging = '';
+    event.currentTarget.setPointerCapture(event.pointerId);
+    video.current.pause();
+    scrub(event);
+  }
+  function release(event: ReactPointerEvent<HTMLDivElement>) {
+    const active = drag.current;
+    if (active?.id !== event.pointerId) return;
+    if (event.type === 'pointerup') scrub(event);
+    drag.current = null;
+    delete event.currentTarget.dataset.dragging;
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    const player = video.current;
+    if (active.resume && player && player.currentTime < player.duration) void player.play();
+  }
+  function seekWithKey(event: ReactKeyboardEvent<HTMLSpanElement>) {
+    const player = video.current;
+    if (!player || !Number.isFinite(player.duration)) return;
+    const t = player.currentTime;
+    const destinations: Partial<Record<string, number>> = {
+      ArrowRight: t + 0.25,
+      ArrowUp: t + 0.25,
+      ArrowLeft: t - 0.25,
+      ArrowDown: t - 0.25,
+      Home: 0,
+      End: player.duration,
+    };
+    const to = destinations[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    player.currentTime = Math.max(0, Math.min(player.duration, to));
+  }
+  function highlightRow(event: ReactPointerEvent<HTMLOListElement>) {
+    if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
+    const row = event.target.closest<HTMLButtonElement>('button.macro-step-row');
+    if (row) setHoveredRow(Number(row.value));
+  }
+  function leaveRows() {
+    setHoveredRow(null);
+  }
+  function selectGap(event: MouseEvent<HTMLOListElement>) {
+    if (event.target !== event.currentTarget || hoveredRow === null) return;
+    const row = rows.current?.children[hoveredRow]?.querySelector('button');
+    const bounds = row?.getBoundingClientRect();
+    if (row && bounds && event.clientX >= bounds.left && event.clientX < bounds.right) row.click();
+  }
+  function selectTimelineAction(event: MouseEvent<HTMLButtonElement>) {
+    if (event.detail === 0) selectAction(event);
   }
   function selectAction(event: MouseEvent<HTMLButtonElement>) {
     if (!video.current) return;
     video.current.currentTime = Number(event.currentTarget.value);
-    setTime(video.current.currentTime);
   }
   const intro = (
     <div className="bz-copy">
@@ -325,21 +529,154 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
       <video
         ref={video}
         className="pixel-corner-mask-1"
-        src={recording}
-        width="1024"
-        height="832"
+        src={hybrid ? editorClip : recording}
+        width={hybrid ? 620 : 1024}
+        height={hybrid ? 1336 : 832}
         muted
         playsInline
         preload="metadata"
         aria-label="Демонстрация сценария «Молочный тон» в Meitu без звука"
-        onTimeUpdate={updateTime}
         onPlay={updatePlaying}
         onPause={updatePlaying}
         onEnded={updatePlaying}
+        onSeeking={updateSeeking}
       />
     </button>
   );
 
+  const studio = hybrid && (
+    <figure
+      className="ap-scenario meitu-scenario-editor pixel-corner-mask-1"
+      data-finished={finished || undefined}
+    >
+      <div className="ap-scenario-title">
+        <span className="ap-native-tool" aria-hidden="true">
+          <StudioGlyph name="ArrowLeft" />К сценариям
+        </span>
+        <span className="meitu-scenario-icon">
+          <StudioGlyph name="Aperture" />
+        </span>
+        <strong>Молочный тон</strong>
+        <small>14 действий · 374 × 805</small>
+        <span className="ap-native-toolbar" aria-hidden="true">
+          <span className="ap-native-tool">
+            <StudioGlyph name="Palette" />
+            Оформление
+          </span>
+          <span className="ap-native-tool">
+            <StudioGlyph name="Pencil" />
+            Переименовать
+          </span>
+          <span className="ap-native-tool">
+            <StudioGlyph name="X" />
+          </span>
+        </span>
+      </div>
+      <div className="ap-scenario-grid">
+        <div className="ap-scenario-script meitu-scenario-panel">
+          <ol
+            ref={rows}
+            aria-label="Шаги сценария"
+            data-playing={playing || undefined}
+            onPointerOver={highlightRow}
+            onPointerLeave={leaveRows}
+            onClick={selectGap}
+          >
+            {steps.map((label, i) => (
+              <li key={label}>
+                <button
+                  type="button"
+                  value={i}
+                  onClick={selectAction}
+                  aria-current={i === step ? 'step' : undefined}
+                  className="macro-step-row"
+                  data-hovered={hoveredRow === i || undefined}
+                  data-playback-state={i === step ? 'active' : i < step ? 'done' : undefined}
+                >
+                  <StudioKnob seconds={i === 0 ? 2 : i === 1 ? 10 : 0} />
+                  <span className="ap-scenario-text">
+                    <strong>{label}</strong>
+                    <small>{gestures[i]}</small>
+                  </span>
+                  <span className="ap-row-progress" aria-hidden="true" />
+                  <span className="ap-row-options" aria-hidden="true">
+                    <span>{i < 2 ? 'Задержка' : 'Сразу'}</span>
+                    <StudioGlyph name="Info" />
+                    <StudioGlyph name="Pencil" />
+                    <StudioGlyph name="X" />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div
+            className="ap-scenario-rule macro-timeline"
+            onPointerDown={grab}
+            onPointerMove={scrub}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onLostPointerCapture={release}
+            role="group"
+            aria-label="Таймлайн сценария"
+          >
+            <div className="ap-scenario-ticks" aria-hidden="true">
+              {[0, 2, 4, 6, 8, 10, 12].map((t) => (
+                <span key={t}>{t}с</span>
+              ))}
+            </div>
+            {steps.map((label, i) => (
+              <button
+                type="button"
+                key={label}
+                value={i}
+                aria-label={label}
+                aria-pressed={i === step}
+                title={label}
+                onClick={selectTimelineAction}
+              >
+                <span className="macro-timeline__diamond" />
+              </button>
+            ))}
+            <span
+              className="macro-timeline__playhead"
+              role="slider"
+              tabIndex={0}
+              aria-label="Позиция сценария, секунды"
+              aria-valuemin={0}
+              aria-valuemax={steps.length}
+              aria-valuenow={0}
+              data-paused={!playing || undefined}
+              ref={playhead}
+              onKeyDown={seekWithKey}
+            />
+          </div>
+        </div>
+        <div className="ap-scenario-editor meitu-scenario-panel">
+          <button type="button" className="ap-scenario-toggle" onClick={toggle}>
+            {playing ? 'Пауза' : 'Запустить сценарий'}
+          </button>
+          {player}
+        </div>
+      </div>
+      <div className="ap-scenario-finished" aria-hidden={!finished}>
+        <div>
+          <strong>+1</strong>
+          <span>21,3 с / фото</span>
+          <small>в среднем в тесте</small>
+        </div>
+      </div>
+      <figcaption className="ap-scenario-caption">
+        <span>Интерактивное демо Apricot · запись экрана Meitu</span>
+        <span className="ap-scenario-transport uq-controls">
+          <CasePlayButton
+            playing={playing}
+            label={playing ? 'Пауза сценария' : 'Воспроизвести сценарий'}
+            onClick={toggle}
+          />
+        </span>
+      </figcaption>
+    </figure>
+  );
   const sequence = (
     <div className="ap-sequence">
       <div className="ap-status mono uq-controls">
@@ -378,18 +715,11 @@ function Demo({ chapter, variant }: { chapter: HTMLElement; variant: Variant }) 
       <article className="ap-story" aria-label="Кейс Apricot">
         <div className="ap-pair">
           {intro}
-          {variant === 'timeline' ? (
-            <div>
-              {player}
-              {sequence}
-            </div>
-          ) : (
-            <Phone />
-          )}
+          {variant === 'timeline' ? studio : <PhotoViewer />}
         </div>
         <SectionDivider label={variant === 'timeline' ? 'До и после' : 'Сценарии'} />
         <div className="ap-pair ap-process">
-          {variant === 'timeline' ? <Phone /> : player}
+          {variant === 'timeline' ? <PhotoViewer desktop /> : player}
           <div>
             <h3>«Молочный тон» за 14 действий.</h3>
             {variant === 'timeline' ? (

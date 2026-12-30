@@ -156,7 +156,7 @@ main #apricot.ap-case p {
   padding: 24px 0;
   isolation: isolate;
 }
-.ap-phone {
+.ap-viewer {
   width: min(100%, 358px);
   box-sizing: border-box;
   overflow: hidden;
@@ -202,7 +202,7 @@ main #apricot.ap-case p {
   height: 100%;
 }
 
-.ap-phone button {
+.ap-viewer button {
   font: inherit;
   color: inherit;
   cursor: pointer;
@@ -212,11 +212,11 @@ main #apricot.ap-case p {
   min-width: 44px;
   border-radius: 24px;
 }
-.ap-phone button:disabled {
+.ap-viewer button:disabled {
   opacity: 0.35;
   cursor: default;
 }
-.ap-phone button:enabled:hover {
+.ap-viewer button:enabled:hover {
   background: #ffffff1a;
 }
 .ap-zoom {
@@ -275,7 +275,8 @@ main #apricot.ap-case p {
   color: var(--color-accent);
 }
 .ap-timeline .ap-studio {
-  background: radial-gradient(ellipse, #fb9f3a44, transparent 70%);
+  padding: 0;
+  background: none;
 }
 
 @media (width >= 1101px) {
@@ -350,8 +351,8 @@ main #apricot.ap-case p {
 .ap-compare:has([value='after'][aria-pressed='true'])::before {
   transform: translateX(100%);
 }
-.ap-phone .ap-compare button[aria-pressed='true'],
-.ap-phone .ap-compare button[aria-pressed='true']:hover {
+.ap-viewer .ap-compare button[aria-pressed='true'],
+.ap-viewer .ap-compare button[aria-pressed='true']:hover {
   background: transparent;
 }
 .ap-playhead {
@@ -439,8 +440,651 @@ main #apricot.ap-case p {
   .ap-case .bz-link:hover {
     transform: translateY(-3px);
   }
-  .ap-phone button:enabled:active,
+  .ap-viewer button:enabled:active,
   .ap-case .bz-link:active {
     transform: scale(0.96);
   }
+}
+
+/* Native Apricot scenario UI, adapted from Photoes src/index.css and MeituMacroPanel. */
+
+/* Verbatim visual rules from Apricot src/index.css, restricted to this case. */
+@scope (.ap-scenario) {
+  .meitu-scenario-panel,
+  .meitu-scenario-icon,
+  :scope .macro-timeline {
+    transition:
+      background-color 240ms ease,
+      border-color 240ms ease,
+      color 240ms ease;
+  }
+  .meitu-scenario-panel,
+  :scope .macro-timeline {
+    border-color: color-mix(in srgb, #fb9f3a 16%, transparent);
+    background-color: color-mix(in srgb, #fb9f3a 5%, transparent);
+  }
+  .meitu-scenario-icon {
+    background-color: color-mix(in srgb, #fb9f3a 13%, transparent);
+    color: #fb9f3a;
+  }
+  :where(:scope) .macro-step-row {
+    background-color: color-mix(in srgb, #fb9f3a 5%, transparent);
+  }
+  .macro-timeline__diamond {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-radius: 1px;
+    left: 0;
+    top: 50%;
+    background: #fb9f3a;
+  }
+  .macro-timeline__playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #f66;
+    pointer-events: none;
+  }
+  .macro-step-row {
+    transition:
+      background-color 200ms ease,
+      opacity 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .macro-step-row[data-playback-state='active'] {
+    background-color: color-mix(in srgb, #fb9f3a 13%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #fb9f3a 50%, transparent);
+  }
+  .macro-step-row[data-playback-state='done'] {
+    opacity: 0.42;
+  }
+  .macro-step-row[data-timeline-current='true'],
+  .macro-step-row[data-hovered] {
+    background-color: color-mix(in srgb, #fb9f3a 13%, transparent);
+  }
+}
+
+/* Geometry translated from MeituMacroPanel's 12px gaps/padding, 48px WaitKnob
+   and 32px StudioButton. One unit scales with the embedded desktop workspace. */
+.ap-scenario {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  gap: 1cqi;
+  margin: 0;
+  min-width: 0;
+  padding: clamp(8px, 1.3vw, 20px);
+  color: #fff;
+  background: #111113;
+  border-radius: 0;
+  font:
+    normal 400 12px/1.35 Geologica,
+    'Golos Text',
+    sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ap-scenario :is(button, strong, small, span, svg, text),
+.ap-scenario .ap-scenario-caption {
+  font-family: Geologica, 'Golos Text', sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.ap-scenario-title,
+.ap-native-toolbar,
+.ap-native-tool,
+.ap-row-options {
+  display: flex;
+  align-items: center;
+}
+.ap-scenario-title {
+  gap: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+  white-space: nowrap;
+  min-height: calc(32 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-scenario-title strong {
+  font-weight: 500;
+  font-size: clamp(10px, 1.4cqi, 16px);
+}
+.ap-scenario-title small {
+  color: #ffffff80;
+  font-size: clamp(9px, 1.18cqi, 14px);
+}
+.ap-native-toolbar {
+  margin-left: auto;
+  gap: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-native-tool,
+.meitu-scenario-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+  height: calc(32 * clamp(0.62px, 0.1cqi, 1.15px));
+  border-radius: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-native-tool {
+  background: color-mix(in srgb, #fb9f3a 9%, #2c2c2e);
+  color: #ffffffe6;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fb9f3a 28%, transparent);
+  opacity: 0.5;
+  padding: 0 calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+  font-size: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+  font-weight: 500;
+}
+.ap-scenario-title > .ap-native-tool {
+  width: calc(144 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-scenario .meitu-scenario-icon {
+  width: calc(32 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-glyph {
+  width: calc(16 * clamp(0.62px, 0.1cqi, 1.15px));
+  height: calc(16 * clamp(0.62px, 0.1cqi, 1.15px));
+  flex: none;
+}
+.ap-scenario-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: calc(16 * clamp(0.62px, 0.1cqi, 1.15px));
+  min-width: 0;
+}
+.ap-scenario .meitu-scenario-panel {
+  padding: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+  border-width: 1px;
+  border-style: solid;
+  border-radius: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+  min-width: 0;
+  overflow: hidden;
+}
+.ap-scenario-script {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-scenario-editor {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-scenario .ap-player,
+.ap-scenario .ap-player video {
+  border-radius: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+  mask: none;
+  animation: none;
+}
+.ap-scenario .ap-player {
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #fb9f3a90;
+}
+.ap-scenario-toggle {
+  border: 0;
+  background: #fb9f3a;
+  color: white;
+  box-shadow: inset 0 0 0 1px #fff3;
+  font-size: max(10px, calc(12 * clamp(0.62px, 0.1cqi, 1.15px)));
+  font-weight: 500;
+  width: 100%;
+  min-height: calc(32 * clamp(0.62px, 0.1cqi, 1.15px));
+  border-radius: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+  cursor: pointer;
+  padding: 0 3px;
+}
+.ap-scenario-toggle:hover {
+  background: #ffb35c;
+}
+.ap-scenario-script ol {
+  position: relative;
+  height: 0;
+  min-height: 100%;
+  margin: 0;
+  padding: 0 calc(12 * clamp(0.62px, 0.1cqi, 1.15px)) 0 0;
+  list-style: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scrollbar-color: #3a3a3c transparent;
+}
+.ap-scenario-script ol[data-playing] {
+  pointer-events: none;
+  touch-action: none;
+  scrollbar-color: #3a3a3c88 transparent;
+}
+.ap-scenario-script ol[data-playing] .macro-step-row {
+  pointer-events: auto;
+}
+.ap-scenario-script li + li {
+  margin-top: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-scenario .macro-step-row {
+  box-shadow: inset 0 0 0 1px transparent;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+  padding: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+  border: 0;
+  border-radius: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+  text-align: left;
+  overflow: hidden;
+  min-width: 0;
+  cursor: pointer;
+  color: #ffffffe6;
+}
+.ap-knob {
+  flex: none;
+  width: calc(48 * clamp(0.62px, 0.1cqi, 1.15px));
+  height: calc(48 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-scenario .ap-row-progress {
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(4 * clamp(0.62px, 0.1cqi, 1.15px));
+  background: #fb9f3a;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.ap-scenario-text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  line-height: 1.35;
+}
+.ap-scenario-text :is(strong, small) {
+  font-size: clamp(9px, 1.18cqi, 14px);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-scenario-text small {
+  color: #ffffff73;
+  font-variant-numeric: tabular-nums;
+}
+.ap-row-options {
+  flex: none;
+  gap: calc(14 * clamp(0.62px, 0.1cqi, 1.15px));
+  color: #ffffff38;
+}
+.ap-row-options span {
+  padding: calc(4 * clamp(0.62px, 0.1cqi, 1.15px)) calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+  border-radius: calc(5 * clamp(0.62px, 0.1cqi, 1.15px));
+  background: #ffffff14;
+  font-size: calc(12 * clamp(0.62px, 0.1cqi, 1.15px));
+  color: #ffffff70;
+}
+.ap-scenario-rule {
+  cursor: ew-resize;
+  touch-action: none;
+  height: calc(80 * clamp(0.62px, 0.1cqi, 1.15px));
+  border-top: 1px solid #ffffff14;
+  align-items: center;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  padding-top: calc(24 * clamp(0.62px, 0.1cqi, 1.15px));
+  overflow: hidden;
+}
+.ap-scenario-ticks {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  color: #ffffff80;
+  font-size: max(8px, calc(10 * clamp(0.62px, 0.1cqi, 1.15px)));
+  font-variant-numeric: tabular-nums;
+}
+.ap-scenario-ticks span {
+  padding-left: calc(4 * clamp(0.62px, 0.1cqi, 1.15px));
+  height: calc(24 * clamp(0.62px, 0.1cqi, 1.15px));
+  border-left: 1px solid #ffffff30;
+}
+.ap-scenario-rule button {
+  position: relative;
+  cursor: ew-resize;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  height: 100%;
+  background: linear-gradient(#ffffff20, #ffffff20) left center / 100% 1px no-repeat;
+}
+.ap-scenario-rule button[aria-pressed='false'] .macro-timeline__diamond {
+  opacity: 0.55;
+}
+.ap-scenario-rule .macro-timeline__diamond {
+  width: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+  height: calc(8 * clamp(0.62px, 0.1cqi, 1.15px));
+}
+.ap-scenario .ap-scenario-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 400;
+  color: #fff9;
+}
+
+@container (width < 490px) {
+  .ap-native-toolbar,
+  .ap-scenario-title > .ap-native-tool,
+  .ap-row-options {
+    display: none;
+  }
+  .ap-scenario-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  .ap-scenario .macro-step-row {
+    gap: 4px;
+    padding: 5px;
+  }
+  .ap-scenario-text strong {
+    font-size: 11px;
+  }
+  .ap-knob {
+    width: 21px;
+    height: 21px;
+  }
+  .ap-scenario-script ol {
+    padding-right: 0;
+  }
+  .ap-scenario-toggle {
+    min-height: 26px;
+  }
+}
+
+.ap-scenario .macro-step-row[aria-current] .ap-row-progress {
+  opacity: 1;
+}
+.ap-scenario-script ol:has([data-hovered]) {
+  cursor: pointer;
+}
+.ap-scenario .macro-step-row[data-playback-state='active'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #fb9f3a 50%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-scenario .ap-row-progress,
+  .ap-scenario-rule .macro-timeline__diamond {
+    transition: opacity 180ms ease;
+  }
+}
+
+.ap-scenario-rule .macro-timeline__playhead {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: ew-resize;
+  z-index: 1;
+}
+.ap-scenario-rule .macro-timeline__playhead::after {
+  content: '';
+  position: absolute;
+  inset: 0 -8px;
+}
+.ap-scenario-rule .macro-timeline__playhead:focus-visible {
+  outline: 1px solid currentcolor;
+  outline-offset: 2px;
+}
+
+@keyframes ap-caret-idle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-scenario-rule:not([data-dragging])
+    .macro-timeline__playhead[data-paused]:not(:hover, :focus-visible) {
+    animation: ap-caret-idle 2s ease-in-out infinite;
+  }
+}
+
+.ap-scenario-caption .ap-scenario-transport {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.ap-scenario-caption .uq-controls .uq-play {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+
+.ap-scenario-finished {
+  position: absolute;
+  inset: 0 0 calc(32px + 3cqi);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.ap-scenario-finished > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.ap-scenario .ap-scenario-finished strong {
+  font-family: var(--text-heading-family), Geologica, sans-serif;
+  font-size: clamp(72px, 24cqi, 176px);
+  line-height: 1;
+  font-weight: 800;
+  color: #fb9f3a;
+}
+.ap-scenario .ap-scenario-finished span {
+  font-size: clamp(17px, 3.8cqi, 28px);
+  font-weight: 550;
+  color: white;
+}
+.ap-scenario .ap-scenario-finished small {
+  font-size: clamp(10px, 1.9cqi, 14px);
+  color: #fff9;
+}
+.ap-scenario[data-finished] :is(.ap-scenario-title, .ap-scenario-grid) {
+  filter: brightness(0.26) blur(4px);
+}
+.ap-scenario[data-finished] .ap-scenario-finished {
+  visibility: visible;
+  opacity: 1;
+}
+
+@keyframes ap-scenario-end-dim {
+  from {
+    filter: brightness(1) blur(0);
+  }
+  to {
+    filter: brightness(0.26) blur(4px);
+  }
+}
+
+@keyframes ap-scenario-end-result {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ap-scenario-end-count {
+  from {
+    filter: blur(6px);
+  }
+  to {
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-scenario[data-finished] :is(.ap-scenario-title, .ap-scenario-grid) {
+    animation: ap-scenario-end-dim 520ms ease-in-out both;
+  }
+  .ap-scenario[data-finished] .ap-scenario-finished {
+    animation: ap-scenario-end-result 440ms ease-out 100ms both;
+  }
+  .ap-scenario[data-finished] .ap-scenario-finished strong {
+    animation: ap-scenario-end-count 440ms ease-out 100ms both;
+  }
+}
+
+/* Desktop photo viewer for the timeline variant; the original phone stays in alternate previews. */
+
+.ap-desktop-viewer {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: #1c1c1e;
+  box-shadow: none;
+  font-family: Geologica, 'Golos Text', sans-serif;
+  font-size: 14px;
+}
+.ap-desktop-viewer .ap-cap {
+  height: 40px;
+  padding: 0 12px;
+  justify-content: flex-start;
+  font-family: Geologica, 'Golos Text', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 8px;
+  background: #1c1c1e;
+  color: #fff9;
+}
+.ap-desktop-viewer .ap-cap .pixel-icon {
+  width: 16px;
+  height: 16px;
+  color: #fff9;
+}
+.ap-desktop-viewer .ap-photo {
+  aspect-ratio: 4/3;
+  background: #111113;
+}
+.ap-desktop-viewer .ap-photo img {
+  object-fit: contain;
+}
+.ap-desktop-viewer .ap-viewer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  gap: 4px;
+  min-height: 46px;
+}
+.ap-desktop-viewer .ap-zoom,
+.ap-desktop-viewer .ap-compare {
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+}
+.ap-desktop-viewer .ap-zoom {
+  font-family: Geologica, 'Golos Text', sans-serif;
+  font-size: 12px;
+}
+.ap-desktop-viewer button {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.ap-desktop-viewer .ap-zoom button:first-child,
+.ap-desktop-viewer .ap-zoom button:last-child {
+  font-size: 20px;
+}
+.ap-desktop-viewer .ap-zoom button:nth-child(2) {
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.ap-desktop-viewer .ap-compare {
+  flex: 0 1 152px;
+  padding: 2px;
+}
+.ap-desktop-viewer .ap-compare::before {
+  inset: 2px auto 2px 2px;
+  width: calc(50% - 2px);
+  border-radius: 2px;
+}
+.ap-desktop-viewer .ap-compare button {
+  font-size: 12px;
+}
+
+@media (width <= 400px) {
+  .ap-desktop-viewer .ap-viewer-tools {
+    padding: 4px 6px;
+  }
+  .ap-desktop-viewer .ap-compare {
+    flex-basis: 116px;
+  }
+}
+
+@media (width <= 680px) {
+  .ap-desktop-viewer .ap-photo {
+    aspect-ratio: 1/1;
+  }
+}
+
+.ap-desktop-viewer .ap-zoom button:nth-child(2) .pixel-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.ap-window-dots {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.ap-window-dots i {
+  width: 14px;
+  height: 14px;
+  background: #be6868;
+  clip-path: polygon(
+    28.57% 0,
+    71.43% 0,
+    71.43% 14.29%,
+    85.71% 14.29%,
+    85.71% 28.57%,
+    100% 28.57%,
+    100% 71.43%,
+    85.71% 71.43%,
+    85.71% 85.71%,
+    71.43% 85.71%,
+    71.43% 100%,
+    28.57% 100%,
+    28.57% 85.71%,
+    14.29% 85.71%,
+    14.29% 71.43%,
+    0 71.43%,
+    0 28.57%,
+    14.29% 28.57%,
+    14.29% 14.29%,
+    28.57% 14.29%
+  );
+}
+.ap-window-dots i:nth-child(2) {
+  background: #b79255;
+}
+.ap-window-dots i:nth-child(3) {
+  background: #76a878;
 }
