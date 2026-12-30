@@ -1919,7 +1919,7 @@
     ".pixel-corner[data-effective-radius='1'] > .pixel-corner-outer, .pixel-corner[data-effective-radius='1'] > .pixel-corner-outer > .pixel-corner-surface, .pixel-corner-mask-1 | SELECTOR",
     ".pixel-corner[data-effective-radius='1'] > .pixel-corner-outer, .pixel-corner[data-effective-radius='1'] > .pixel-corner-outer > .pixel-corner-surface, .pixel-corner-mask-1 | clip-path"
   ],
-  "$frozenStyleFingerprint": "33b14908d76440d80831c2df665e35459dc2873e6841b0869ce39f6aa2923b0b",
+  "$frozenStyleFingerprint": "ccdbe6dfcdcc516982102097fa88d20b21a8e11b3f4acc745b3684f977ec460d",
   "Source/Styles/Profile.css": [
     ".profile | SELECTOR",
     ".profile | margin-bottom",
