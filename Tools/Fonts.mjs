@@ -108,11 +108,6 @@ export async function main() {
     console.log(`Subset ${input} -> ${output}`);
     run(python, [join(root, 'Tools/Fonts.py'), input, output, characterFile]);
   }
-  run(python, [
-    join(root, 'Tools/GalacticFont.py'),
-    join(originals, 'Monocraft.ttf'),
-    join(prepared, 'GalacticPrank.woff2'),
-  ]);
   console.log('Originals were not modified. Review generated WOFF2 files before committing.');
 }
 

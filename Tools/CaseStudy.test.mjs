@@ -146,6 +146,12 @@ test('case blocks and optional sections render on the server', async () => {
     );
     assert.equal((portfolio.match(/class="contact-button motion-color"/g) ?? []).length, 4);
     assert.match(portfolio, /class="contact-art"/);
+    const intro = portfolio.indexOf('class="hero-study-copy"');
+    const fontMode = portfolio.indexOf('class="font-toggle"');
+    const work = portfolio.indexOf('id="work"');
+    assert.ok(intro >= 0 && intro < fontMode && fontMode < work);
+    assert.equal((portfolio.match(/class="font-toggle"/g) ?? []).length, 1);
+    assert.doesNotMatch(portfolio, /class="font-mode-veil"/);
     assert.doesNotMatch(portfolio, /class="footer-meta/);
     assert.doesNotMatch(
       portfolio.replace(/<p class="label uq-kicker pixel-text"/g, '<p class="label uq-kicker"'),

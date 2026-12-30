@@ -284,9 +284,9 @@ function Colors() {
   );
 }
 
-function FontPrankPreview({ onShow }: { onShow: () => void }) {
+function FontTogglePreview({ onShow }: { onShow: () => void }) {
   function show() {
-    document.dispatchEvent(new Event('disketaa:font-prank-preview'));
+    document.dispatchEvent(new Event('disketaa:font-toggle-preview'));
     onShow();
   }
 
@@ -294,7 +294,7 @@ function FontPrankPreview({ onShow }: { onShow: () => void }) {
     <div className="debug-playground-controls">
       <div className="debug-playground-actions">
         <button type="button" onClick={show}>
-          Show / Reset Font Prank
+          Go to / Reset Font Mode
         </button>
       </div>
     </div>
@@ -307,7 +307,7 @@ const designTools = [
   { id: 'pixel-scanner', label: 'Pixel Scanner', Component: PixelScannerPanel },
   { id: 'particle-rays', label: 'Particle Rays', Component: ParticleRaysPanel },
   { id: 'contact-art', label: 'Contact Art', Component: ContactArtPanel },
-  { id: 'font-prank', label: 'Font Prank', Component: FontPrankPreview },
+  { id: 'font-toggle', label: 'Font Mode', Component: FontTogglePreview },
 ];
 
 export function Playground() {

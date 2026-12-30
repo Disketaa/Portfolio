@@ -7,19 +7,19 @@ const hostname = 'disketaa.ru';
 const path = '/';
 type EventData = Record<string, string | number>;
 type Tracker = { track: (payload: (base: Record<string, unknown>) => object) => unknown };
-type FontPrankAction = 'shown' | 'changed' | 'restored' | 'dismissed';
-const pendingFontPrank = new Set<FontPrankAction>();
-let sendFontPrank: ((action: FontPrankAction) => void) | undefined;
+type FontModeAction = 'readable' | 'pixel';
+const pendingFontMode = new Set<FontModeAction>();
+let sendFontMode: ((action: FontModeAction) => void) | undefined;
 
-export function recordFontPrank(action: FontPrankAction) {
+export function recordFontMode(action: FontModeAction) {
   if (
     !import.meta.env.PROD ||
     document.hidden ||
     !analyticsAllowed(new URL(window.location.href), optedOut(), privacySignal())
   )
     return;
-  if (sendFontPrank) sendFontPrank(action);
-  else pendingFontPrank.add(action);
+  if (sendFontMode) sendFontMode(action);
+  else pendingFontMode.add(action);
 }
 
 export function analyticsAllowed(url: URL, optedOut: boolean, privacySignal: boolean) {
@@ -99,11 +99,11 @@ function collect(tracker: Tracker, initialUrl: URL) {
     };
     document.addEventListener('visibilitychange', firstView);
   } else send();
-  sendFontPrank = (action) => {
-    sendOnce('font-prank:' + action, 'font_prank', { action });
+  sendFontMode = (action) => {
+    sendOnce('font-mode:' + action, 'font_mode', { action });
   };
-  for (const action of pendingFontPrank) sendFontPrank(action);
-  pendingFontPrank.clear();
+  for (const action of pendingFontMode) sendFontMode(action);
+  pendingFontMode.clear();
   const seen = new Map<Element, number>();
   const visible = new Set<Element>();
   const observeCase = (element: Element) => {

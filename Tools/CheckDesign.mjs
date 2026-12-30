@@ -34,7 +34,6 @@ const approvedFaces = {
   [fontSheet]: [
     ['Tinylorder', '400', '../Assets/Fonts/Prepared/Tinylorder.woff2', 'woff2', 'block'],
     ['Onest', '100 900', '../Assets/Fonts/Prepared/Onest.woff2', 'woff2', 'block'],
-    ['Galactic Prank', '400', '../Assets/Fonts/Prepared/GalacticPrank.woff2', 'woff2', 'swap'],
   ],
   [bezdnaCaseSheet]: [
     ['Geologica', '100 900', '../Assets/Bezdna/Geologica.woff2', 'woff2', 'swap'],

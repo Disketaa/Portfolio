@@ -92,6 +92,40 @@ figure {
 .hero-study-copy p {
   margin: 0;
 }
+.hero-study-copy > .section-divider {
+  margin-block: var(--spacing-4);
+}
+.hero-study-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-4);
+}
+.hero-study-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  min-height: var(--spacing-module);
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--color-contact-surface-glass);
+  border: 0;
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+  cursor: pointer;
+}
+
+.hero-study-action:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: var(--color-foreground);
+  background: var(--color-media-placeholder);
+}
+
+.hero-study-action .pixel-icon {
+  width: var(--text-caption-size);
+  height: var(--text-caption-size);
+  flex: none;
+}
+
 .hero-study-art {
   grid-area: art;
   display: grid;

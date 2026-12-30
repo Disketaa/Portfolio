@@ -50,7 +50,9 @@
   color: var(--color-index-description);
   font: var(--font-body);
   font-family: var(--text-index-description-family);
+  font-weight: var(--text-index-description-weight);
   font-size: var(--text-index-description-size);
+  line-height: var(--text-index-description-line-height);
 }
 
 .index-meta {

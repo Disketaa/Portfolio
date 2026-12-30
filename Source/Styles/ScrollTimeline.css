@@ -90,3 +90,7 @@
     opacity: initial;
   }
 }
+
+:root[data-readable-font] .scroll-timeline-label {
+  filter: none;
+}

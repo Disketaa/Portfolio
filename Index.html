@@ -55,6 +55,14 @@
       crossorigin
     />
     <script>
+      // Honor only an explicit saved accessibility preference before the first paint.
+      try {
+        if (localStorage.getItem('disketaa:font-readable') === '1') {
+          document.documentElement.setAttribute('data-readable-font', '');
+        }
+      } catch {
+        // Storage is optional.
+      }
       // Bound the resource-loading veil independently of any text effects.
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.setAttribute('data-site-loading', '');

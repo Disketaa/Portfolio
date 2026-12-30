@@ -4,6 +4,8 @@ import { Wordmark } from './Wordmark.tsx';
 import { HeroPortrait } from './HeroPortrait.tsx';
 import { HeroFloppy } from './HeroFloppy.tsx';
 import { SectionBookend } from './SectionBookend.tsx';
+import { SectionDivider } from './SectionDivider.tsx';
+import { FontToggle } from './FontToggle.tsx';
 
 export function Hero() {
   return (
@@ -29,6 +31,10 @@ export function Hero() {
           </figure>
           <div className="hero-study-copy">
             <p>Проектирую интерфейсы и довожу их до работающих продуктов.</p>
+            <SectionDivider />
+            <div className="hero-study-actions">
+              <FontToggle />
+            </div>
           </div>
         </div>
       </div>

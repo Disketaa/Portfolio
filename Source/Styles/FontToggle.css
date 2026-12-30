@@ -1,0 +1,95 @@
+.font-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--color-text-secondary);
+  font: var(--font-caption);
+}
+
+.font-toggle .font-toggle-action {
+  position: relative;
+  isolation: isolate;
+  justify-content: flex-start;
+  background: var(--color-contact-surface-glass);
+  color: var(--color-text-secondary);
+}
+
+.font-toggle .font-toggle-action:is(:hover, :focus-visible) {
+  background: var(--color-media-placeholder);
+  color: var(--color-foreground);
+}
+
+.font-toggle .font-toggle-action::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.font-toggle-ink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.font-toggle-ink-active {
+  position: absolute;
+  inset: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  color: var(--color-background);
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+}
+
+.font-toggle .font-toggle-action[data-filled]::before {
+  transform: scaleX(1);
+}
+
+.font-toggle .font-toggle-action[data-filled] .font-toggle-ink-active {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .font-toggle .font-toggle-action::before {
+    transition: transform var(--motion-font-toggle-fill-duration) ease-in-out;
+  }
+
+  .font-toggle-ink-active {
+    transition: clip-path var(--motion-font-toggle-fill-duration) ease-in-out;
+  }
+}
+
+:root[data-readable-font]
+  :is(main p, .mono, .pixel-tag-text, .hero-study-action, .scroll-timeline-label, .ap-metric-rate) {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-readable-font] .pixel-tags[data-readable-reserved] {
+  align-content: flex-start;
+  align-items: flex-start;
+}
+
+:root[data-readable-font]
+  :is(.bz-chrome, .bz-cards span:first-of-type, .ap-desktop-viewer .ap-zoom, .ap-gesture-overlay) {
+  font-weight: var(--text-native-regular-weight);
+}
+
+.font-mode-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  background: var(--color-font-mode-veil);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.font-mode-veil[data-active] {
+  visibility: visible;
+}

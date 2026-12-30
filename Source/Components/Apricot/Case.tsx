@@ -711,26 +711,6 @@ export function ApricotCase() {
 
   useLayoutEffect(() => {
     const list = rows.current;
-    if (!playing || !list) return;
-    function wheel(event: WheelEvent) {
-      if (event.ctrlKey) return;
-      event.preventDefault();
-      const unit =
-        event.deltaMode === WheelEvent.DOM_DELTA_LINE
-          ? 16
-          : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-            ? window.innerHeight
-            : 1;
-      window.scrollBy({ top: event.deltaY * unit, behavior: 'instant' });
-    }
-    list.addEventListener('wheel', wheel, { passive: false });
-    return () => {
-      list.removeEventListener('wheel', wheel);
-    };
-  }, [playing]);
-
-  useLayoutEffect(() => {
-    const list = rows.current;
     const active = list?.children[step];
     if (list && active instanceof HTMLElement) {
       const bottom = active.offsetTop + active.offsetHeight;
@@ -1009,7 +989,6 @@ export function ApricotCase() {
           <ol
             ref={rows}
             aria-label="Шаги сценария"
-            data-playing={playing || undefined}
             onPointerOver={highlightRow}
             onPointerLeave={leaveRows}
             onClick={selectGap}

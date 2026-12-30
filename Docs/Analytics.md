@@ -10,7 +10,7 @@ Umami Cloud was selected by the owner for the GitHub Pages portfolio. The public
 - `video_play` and `video_finish`: once per actual video element within a project, using case slug and video ordinal. No media URLs or text from the visitor.
 - `contact_click`: active contact links only, with the stable channel ID. The resume tile is an active link as of the approved public release.
 
-- `font_prank`: `shown`, `changed`, `restored`, `dismissed` (including ignored notifications), once per action per document, with a single `action` property. No tracking of font choice or text.
+- `font_mode`: `readable` or `pixel` when the visitor deliberately changes type in the introduction, once per mode per document. Stored preferences do not trigger analytics.
 
 The default SDK fields include hostname, screen dimensions, language and page title. No account IDs, form data, full URLs, error collection, session replay or cross-site identifiers are configured. Umami Cloud still processes network metadata as described in its [privacy FAQ](https://umami.is/privacy-faq). Review privacy disclosure and regional requirements before final public launch; cookie-free analytics alone is not a legal compliance guarantee.
 

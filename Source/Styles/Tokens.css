@@ -23,9 +23,9 @@
   --primitive-color-sage-dust: #91a878;
   --primitive-color-teal-dust: #71a7a2;
   --primitive-color-blue-dust: #829dbd;
-  --primitive-color-near-coal-translucent: color-mix(
+  --primitive-color-font-mode-veil: color-mix(
     in srgb,
-    var(--primitive-color-near-coal) 60%,
+    var(--primitive-color-coal) 50%,
     transparent
   );
   --primitive-color-charcoal-translucent: color-mix(
@@ -93,9 +93,8 @@
   --primitive-number-0: 0;
   --primitive-px-0: 0px;
   --primitive-duration-180ms: 0.18s;
-  --primitive-duration-28ms: 0.028s;
+  --primitive-duration-240ms: 240ms;
   --primitive-duration-400ms: 0.4s;
-  --primitive-duration-600ms: 0.6s;
   --primitive-duration-825ms: 0.825s;
   --primitive-duration-1100ms: 1.1s;
   --primitive-duration-9600ms: 9.6s;
@@ -103,14 +102,15 @@
   --primitive-curve-smooth: cubic-bezier(0.45, 0, 0.2, 1);
   --primitive-font-family-tinylorder: 'Tinylorder', 'Onest', sans-serif;
   --primitive-font-family-onest: 'Onest', sans-serif;
-  --primitive-font-family-galactic: 'Galactic Prank', 'Onest', sans-serif;
   --primitive-number-0-5: 0.5;
   --primitive-number-0-75: 0.75;
   --primitive-em-0-72: 0.72em;
   --primitive-normal: normal;
   --primitive-none: none;
   --primitive-line-1-5: 1.5;
+  --primitive-line-1-35: 1.35;
   --primitive-weight-400: 400;
+  --primitive-weight-500: 500;
   --primitive-weight-800: 800;
   --primitive-weight-900: 900;
   --primitive-px-201: 201px;
@@ -152,7 +152,7 @@
   --color-tone-violet: var(--primitive-color-violet-dust);
   --color-tag-tone: var(--color-muted);
   --color-contact-surface-glass: var(--primitive-color-charcoal-translucent);
-  --color-toast-surface-glass: var(--primitive-color-near-coal-translucent);
+  --color-font-mode-veil: var(--primitive-color-font-mode-veil);
   --color-accent-muted: var(--color-tone-yellow);
   --color-mask-opaque: var(--primitive-color-black);
   --color-media-placeholder: var(--primitive-color-charcoal);
@@ -284,12 +284,11 @@
 
   /* Motion */
   --motion-duration-fast: var(--primitive-duration-180ms);
-  --layout-toast-width: var(--primitive-px-264);
+  --motion-font-toggle-fill-duration: var(--primitive-duration-240ms);
+  --motion-font-toggle-veil-in-duration: var(--primitive-duration-240ms);
+  --motion-font-toggle-veil-out-duration: var(--primitive-duration-400ms);
   --motion-startup-veil-duration: var(--primitive-duration-825ms);
-  --motion-veil-duration: var(--primitive-duration-600ms);
-  --motion-veil-blur-radius: var(--primitive-px-12);
   --motion-text-blur-duration: var(--primitive-duration-400ms);
-  --motion-text-blur-stagger: var(--primitive-duration-28ms);
   --motion-text-blur-radius: var(--primitive-px-4);
   --motion-counter-half-duration: var(--primitive-duration-1100ms);
   --motion-step-cycle: var(--primitive-duration-9600ms);
@@ -299,11 +298,12 @@
   /* Typography / shared family and roles */
   --text-body-family: var(--primitive-font-family-tinylorder);
   --text-index-description-family: var(--primitive-font-family-onest);
-  --text-index-description-size: var(--primitive-px-18);
-  --text-index-description-compact-size: var(--primitive-px-16);
-  --text-prank-family: var(--primitive-font-family-galactic);
+  --text-index-description-weight: var(--primitive-weight-400);
+  --text-native-regular-weight: var(--primitive-weight-400);
+  --text-index-description-size: var(--primitive-px-20);
+  --text-index-description-compact-size: var(--primitive-px-18);
+  --text-index-description-line-height: var(--primitive-line-1-35);
   --text-unorthodox-logo-width: var(--primitive-em-0-72);
-  --text-prank-line-height: calc(var(--primitive-px-8) / var(--primitive-px-7));
   --text-body-size: var(--primitive-px-14);
   --text-body-weight: var(--primitive-weight-400);
   --text-body-line-height: var(--primitive-line-1-5);
@@ -470,9 +470,10 @@
   );
 }
 
-/* Seven rows of glyphs plus one clear grid row in the alternate mode. */
-:root[data-font-prank] {
-  --text-display-line-height: var(--text-prank-line-height);
-  --text-display-section-line-height: var(--text-prank-line-height);
-  --text-heading-line-height: var(--text-prank-line-height);
+:root[data-readable-font] {
+  --text-body-family: var(--primitive-font-family-onest);
+  --text-timeline-family: var(--primitive-font-family-onest);
+  --text-body-weight: var(--primitive-weight-500);
+  --text-label-weight: var(--primitive-weight-500);
+  --text-timeline-weight: var(--primitive-weight-500);
 }
