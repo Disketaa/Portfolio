@@ -16,11 +16,11 @@ The default SDK fields include hostname, screen dimensions, language and page ti
 
 ## Exclude visits
 
-Dev builds, localhost, debug URLs, unrelated paths, DNT/GPC and the local Umami opt-out are excluded. [Opt out on this browser](https://disketaa.github.io/Portfolio/?analytics=off) sets the official `umami.disabled` flag before loading the tracker. Use the same link on each personal device; the flag is per origin. To reverse intentionally, remove that flag in the browser storage and reload the normal site. Respect browser blockers; do not proxy around user preferences.
+Dev builds, localhost, debug URLs, unrelated paths, DNT/GPC and the local Umami opt-out are excluded. [Opt out on this browser](https://disketaa.ru/?analytics=off) sets the official `umami.disabled` flag before loading the tracker. Use the same link on each personal device; the flag is per origin, so repeat the opt-out on the new domain if previously set on the legacy GitHub Pages origin. To reverse intentionally, remove that flag in the browser storage and reload the normal site. Respect browser blockers; do not proxy around user preferences.
 
 ## Domain migration
 
-Keep the same Umami website ID and update its hostname in Umami; update the approved production hostname and path constants in Analytics.ts, canonical/Open Graph/sitemap, opt-out URL and tests together. Never place an authentication/API key in the front end. Verify the new hostname with a genuine page view after DNS and HTTPS are ready.
+The production hostname and path are now disketaa.ru and /; the website ID is unchanged. Set the same website hostname in Umami if not already updated. Never place an authentication/API key in the front end. Verify the new hostname with a genuine page view after DNS and HTTPS are ready.
 
 ## Verification
 
